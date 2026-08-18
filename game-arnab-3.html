@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumba Arnab & Kura-Kura - Cabaran Sebutan</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e8f5e9;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .kad-permainan {
+      background: white;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    /* Papan Selamat Datang */
+    .papan-selamat-datang {
+      background: #ffffff;
+      border: 4px solid #4caf50;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    .papan-selamat-datang h1 {
+      color: #2e7d32;
+      margin-top: 0;
+    }
+
+    .kotak-input-nama {
+      margin: 20px 0 15px 0;
+      text-align: center;
+    }
+
+    .kotak-input-nama label {
+      font-weight: bold;
+      color: #2e7d32;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .input-nama {
+      width: 80%;
+      max-width: 350px;
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 2px solid #81c784;
+      border-radius: 10px;
+      outline: none;
+      text-align: center;
+    }
+
+    .input-nama:focus {
+      border-color: #2e7d32;
+      box-shadow: 0 0 5px rgba(46, 125, 50, 0.4);
+    }
+
+    .kotak-panduan {
+      background: #f1f8e9;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: left;
+      margin: 15px 0 20px 0;
+      border-left: 5px solid #81c784;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Kawasan Permainan Utama */
+    .kawasan-permainan {
+      display: none;
+    }
+
+    /* Trek Perlumbaan Visual */
+    .bekas-trek {
+      background: #8d6e63;
+      border: 4px solid #5d4037;
+      border-radius: 15px;
+      padding: 10px;
+      margin: 20px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lorong {
+      height: 70px;
+      position: relative;
+      border-bottom: 2px dashed #d7ccc8;
+      display: flex;
+      align-items: center;
+    }
+
+    .lorong:last-child {
+      border-bottom: none;
+    }
+
+    .pelari {
+      font-size: 45px;
+      position: absolute;
+      left: 2%;
+      transition: left 0.5s ease-in-out;
+      z-index: 2;
+    }
+
+    #kurakura {
+      transform: scaleX(-1);
+    }
+
+    .garisan-penamat {
+      position: absolute;
+      right: 25px;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      background: repeating-linear-gradient(
+        0deg,
+        #ffffff,
+        #ffffff 15px,
+        #000000 15px,
+        #000000 30px
+      );
+      border-left: 2px solid white;
+      border-right: 2px solid white;
+      z-index: 1;
+    }
+
+    .garisan-penamat::before {
+      content: '🏁';
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      font-size: 24px;
+    }
+
+    .kotak-budi {
+      background: #e3f2fd;
+      border-left: 6px solid #2196f3;
+      padding: 15px;
+      margin-bottom: 15px;
+      text-align: left;
+      border-radius: 8px;
+      font-size: 17px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .gambar-budi {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 3px solid #2196f3;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .kandungan-budi {
+      flex-grow: 1;
+    }
+
+    .paparan-perkataan {
+      font-size: 30px;
+      font-weight: bold;
+      color: #2e7d32;
+      background: #f1f8e9;
+      padding: 15px;
+      border-radius: 12px;
+      border: 3px dashed #81c784;
+      margin: 15px 0;
+    }
+
+    .perkataan-sasaran {
+      color: #d81b60;
+      text-decoration: underline;
+      font-size: 34px;
+    }
+
+    .butang {
+      background-color: #ff9800;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 5px #e65100;
+      transition: 0.2s;
+    }
+
+    .butang:active {
+      box-shadow: 0 2px #e65100;
+      transform: translateY(3px);
+    }
+
+    .butang:disabled {
+      background-color: #ccc;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .teks-status {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: 500;
+      min-height: 27px;
+    }
+
+    .lencana-dorongan {
+      display: inline-block;
+      background: #ff3d00;
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+      visibility: hidden;
+      margin-left: 10px;
+    }
+
+    .papan-skor {
+      display: none;
+      background: #fffde7;
+      border: 3px solid #fbc02d;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .ulasan-guru {
+      background: #ffffff;
+      border-left: 5px solid #4caf50;
+      padding: 15px;
+      margin-top: 15px;
+      text-align: left;
+      font-style: italic;
+      font-size: 16px;
+    }
+
+    .status-sheet {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      background-color: #f0f4f8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kad-permainan">
+
+    <!-- 1. PAPAN SELAMAT DATANG -->
+    <div id="papanMula" class="papan-selamat-datang">
+      <h1>🐰 VS 🐢 Lumba Sebutan Ajaib</h1>
+      
+      <div class="kotak-input-nama">
+        <label for="inputNama">Masukkan Nama Anda:</label>
+        <input type="text" id="inputNama" class="input-nama" placeholder="Taip nama di sini..." required>
+      </div>
+
+      <div class="kotak-panduan">
+        <b>📌 Cara Bermain:</b>
+        <ul style="margin: 5px 0 0 0; padding-left: 20px;">
+          <li>Dengar ayat cerita yang dibaca oleh AI.</li>
+          <li>Tekan <b>🎙️ TEKAN & SEBUT</b> dan sebut perkataan yang diminta.</li>
+          <li>Setiap sebutan betul memberikan <b>20 Markah</b>!</li>
+        </ul>
+      </div>
+
+      <button class="butang" onclick="mulakanPermainanUtama()">🚀 MULA PERMAINAN</button>
+    </div>
+
+    <!-- 2. KAWASAN PERMAINAN UTAMA -->
+    <div id="kawasanPermainan" class="kawasan-permainan">
+      <h2>🐰 VS 🐢 Lumba Sebutan Ajaib</h2>
+      
+      <div class="kotak-budi">
+        <img src="https://drive.google.com/thumbnail?id=19ekzKnUrXKkjQkxDKDsfGlMwS-f191UG&sz=w800" alt="Budi" class="gambar-budi">
+        <div class="kandungan-budi" id="kotakCerita">
+          <b>Budi:</b> "Mendengar cerita..."
+        </div>
+      </div>
+
+      <div class="bekas-trek">
+        <div class="garisan-penamat"></div>
+        <div class="lorong"><div id="arnab" class="pelari">🐰</div></div>
+        <div class="lorong"><div id="kurakura" class="pelari">🐢</div></div>
+      </div>
+
+      <div>
+        <span id="lencanaDorongan" class="lencana-dorongan">🔥 KUASA TAMBAHAN AKTIF (+2 Langkah)!</span>
+      </div>
+      
+      <div id="paparanTeks" class="paparan-perkataan">Sedia...</div>
+
+      <button id="butangAksi" class="butang" onclick="mulaMendengarSuara()">🎙️ TEKAN & SEBUT</button>
+
+      <div id="status" class="teks-status">Sedia...</div>
+      <h3>Markah Kura-Kura: <span id="mata">0</span> / 100</h3>
+
+      <div id="papanSkor" class="papan-skor">
+        <h2>🏆 PAPAN SKOR AKHIR 🏆</h2>
+        <p id="keputusanKeputusan" style="font-size: 22px; font-weight: bold;"></p>
+        <p>Nama: <b><span id="paparanNamaMurid">-</span></b></p>
+        <p>Jumlah Markah: <b><span id="mataAkhir">0</span> / 100</b></p>
+        <p>Peratus Ketepatan: <b><span id="peratusAkhir">0</span>%</b></p>
+
+        <div class="ulasan-guru">
+          👨‍🏫 <b>Ulasan Guru:</b>
+          <p id="teksUlasanGuru"></p>
+        </div>
+
+        <div id="status-sheet" class="status-sheet">Menunggu keputusan...</div>
+
+        <br>
+        <button class="butang" onclick="location.reload()">🔄 MAIN SEMULA</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const senaraiCerita = [
+      { 
+        ayat: "Apabila Sang Kancil meniup wisel, arnab terus memecut laju ke hadapan.", 
+        sasaran: "wisel"
+      },
+      { 
+        ayat: "Dia duduk di bawah sebatang pokok rendang sambil ditiup angin sepoi-sepoi bahasa.", 
+        sasaran: "sepoi-sepoi"
+      },
+      { 
+        ayat: "Tanpa disedari, arnab tertidur dengan nyenyak di bawah pokok itu.", 
+        sasaran: "nyenyak"
+      },
+      { 
+        ayat: "Bunyi bising haiwan bersorak itu mengejutkan arnab daripada tidurnya.", 
+        sasaran: "bersorak"
+      },
+      { 
+        ayat: "Arnab pula menundukkan kepalanya dengan rasa amat malu atas kesombongan dan kecuaiannya sendiri.", 
+        sasaran: "kecuaiannya"
+      }
+    ];
+
+    let namaPelajar = "";
+    let indeksSoalan = 0;
+    let markah = 0; 
+    let betulBerturut = 0;
+    let kedudukanArnab = 2;
+    let kedudukanKura = 2;
+    let pemasaArnab = null;
+    let permainanTamat = false;
+
+    const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec";
+    const BUKU_CERITA = "ARNAB DAN KURA-KURA";
+    const NOMBOR_GAME = 3;
+
+    const PengecamanSuara = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let pengecam;
+
+    if (PengecamanSuara) {
+      pengecam = new PengecamanSuara();
+      pengecam.lang = 'ms-MY';
+      pengecam.interimResults = false;
+    } else {
+      alert("Sila gunakan pelayar Google Chrome untuk fungsi pengecaman suara.");
+    }
+
+    function mulakanPermainanUtama() {
+      const inputNama = document.getElementById('inputNama').value.trim();
+      
+      if (inputNama === "") {
+        alert("Sila masukkan nama anda terlebih dahulu!");
+        return;
+      }
+
+      namaPelajar = inputNama;
+      document.getElementById('papanMula').style.display = 'none';
+      document.getElementById('kawasanPermainan').style.display = 'block';
+      muatPusinganSemasa();
+    }
+
+    const AudioAkar = new (window.AudioContext || window.webkitAudioContext)();
+
+    function bunyikanKesan(jenis) {
+      const pengayun = AudioAkar.createOscillator();
+      const gandaan = AudioAkar.createGain();
+      pengayun.connect(gandaan);
+      gandaan.connect(AudioAkar.destination);
+
+      if (jenis === 'betul') {
+        pengayun.type = 'sine';
+        pengayun.frequency.setValueAtTime(523.25, AudioAkar.currentTime);
+        pengayun.frequency.exponentialRampToValueAtTime(880, AudioAkar.currentTime + 0.3);
+        gandaan.gain.setValueAtTime(0.3, AudioAkar.currentTime);
+        gandaan.gain.exponentialRampToValueAtTime(0.01, AudioAkar.currentTime + 0.3);
+        pengayun.start();
+        pengayun.stop(AudioAkar.currentTime + 0.3);
+      } else if (jenis === 'kuasa') {
+        pengayun.type = 'triangle';
+        pengayun.frequency.setValueAtTime(300, AudioAkar.currentTime);
+        pengayun.frequency.exponentialRampToValueAtTime(1200, AudioAkar.currentTime + 0.5);
+        gandaan.gain.setValueAtTime(0.4, AudioAkar.currentTime);
+        gandaan.gain.exponentialRampToValueAtTime(0.01, AudioAkar.currentTime + 0.5);
+        pengayun.start();
+        pengayun.stop(AudioAkar.currentTime + 0.5);
+      } else if (jenis === 'salah') {
+        pengayun.type = 'sawtooth';
+        pengayun.frequency.setValueAtTime(180, AudioAkar.currentTime);
+        pengayun.frequency.exponentialRampToValueAtTime(90, AudioAkar.currentTime + 0.4);
+        gandaan.gain.setValueAtTime(0.3, AudioAkar.currentTime);
+        gandaan.gain.exponentialRampToValueAtTime(0.01, AudioAkar.currentTime + 0.4);
+        pengayun.start();
+        pengayun.stop(AudioAkar.currentTime + 0.4);
+      }
+    }
+
+    function mulakanArnab() {
+      if (pemasaArnab) return;
+      
+      pemasaArnab = setInterval(() => {
+        if (permainanTamat) return;
+        
+        kedudukanArnab += 1.3; 
+        document.getElementById('arnab').style.left = kedudukanArnab + '%';
+
+        if (kedudukanArnab >= 85) {
+          tamatkanPermainan(false);
+        }
+      }, 1500);
+    }
+
+    // --- FUNGSI MUKTAMAD SEBUTAN AI (TIPS: WEESEL) ---
+    function sebutTeks(teks, selesai) {
+      window.speechSynthesis.cancel(); 
+
+      // Gantikan "wisel" dengan "weesel" untuk sebutan [wisəl] yang licin & tepat
+      let teksHasil = teks
+        .replace(/\bwisel\b/gi, "weesel")
+        .replace(/\bsepoi-sepoi\b/gi, "sepoi sepoi")
+        .replace(/\bkecuaiannya\b/gi, "ke cuai an nya");
+
+      const sebutan = new SpeechSynthesisUtterance(teksHasil);
+      sebutan.lang = 'ms-MY';
+      sebutan.rate = 0.85; 
+      
+      sebutan.onend = () => {
+        if (selesai) selesai();
+      };
+      
+      window.speechSynthesis.speak(sebutan);
+    }
+
+    function muatPusinganSemasa() {
+      if (permainanTamat) return;
+
+      if (indeksSoalan >= senaraiCerita.length) {
+        tamatkanPermainan(markah >= 60);
+        return;
+      }
+
+      const butang = document.getElementById('butangAksi');
+      const status = document.getElementById('status');
+      const dataSemasa = senaraiCerita[indeksSoalan];
+
+      butang.disabled = true;
+      mulakanArnab();
+
+      document.getElementById('kotakCerita').innerHTML = `<b>Budi:</b> "${dataSemasa.ayat}"`;
+      document.getElementById('paparanTeks').innerHTML = `Sebut: <span class="perkataan-sasaran">${dataSemasa.sasaran.toUpperCase()}</span>`;
+
+      status.innerText = "🔊 AI sedang membaca cerita...";
+      status.style.color = "#2196f3";
+
+      sebutTeks(dataSemasa.ayat + ". Sebut perkataan " + dataSemasa.sasaran, () => {
+        status.innerText = `Tekan butang di bawah apabila anda sedia untuk sebut!`;
+        status.style.color = "#333";
+        butang.disabled = false;
+      });
+    }
+
+    function mulaMendengarSuara() {
+      if (permainanTamat) return;
+
+      const butang = document.getElementById('butangAksi');
+      const status = document.getElementById('status');
+      const dataSemasa = senaraiCerita[indeksSoalan];
+
+      butang.disabled = true;
+      status.innerText = `🎧 Pendengaran aktif! Sebut "${dataSemasa.sasaran.toUpperCase()}" sekarang...`;
+      status.style.color = "#e65100";
+
+      try {
+        pengecam.start();
+      } catch (e) {
+        console.log("Pengecam aktif");
+      }
+    }
+
+    if (pengecam) {
+      pengecam.onresult = function(acara) {
+        const sebutanMurid = acara.results[0][0].transcript.toLowerCase().trim();
+        const sasaran = senaraiCerita[indeksSoalan].sasaran.toLowerCase();
+        const status = document.getElementById('status');
+
+        status.innerText = `Anda sebut: "${sebutanMurid}"`;
+
+        if (sebutanMurid.includes(sasaran)) {
+          betulBerturut++;
+          markah += 20; 
+          document.getElementById('mata').innerText = markah;
+
+          let langkah = 12;
+          if (betulBerturut >= 2) {
+            langkah = 18;
+            tunjukLencanaDorongan(true);
+            bunyikanKesan('kuasa');
+            status.innerText += " 🔥 BETUL! (+20 MARKAH) KUASA TAMBAHAN KURA-KURA!";
+            status.style.color = "green";
+          } else {
+            bunyikanKesan('betul');
+            status.innerText += " ✅ BETUL! (+20 MARKAH) Kura-kura maju!";
+            status.style.color = "green";
+          }
+
+          kedudukanKura += langkah;
+          document.getElementById('kurakura').style.left = kedudukanKura + '%';
+
+          if (markah >= 100 || kedudukanKura >= 85) {
+            tamatkanPermainan(true);
+            return;
+          }
+
+          indeksSoalan++;
+          setTimeout(muatPusinganSemasa, 2000);
+
+        } else {
+          betulBerturut = 0;
+          tunjukLencanaDorongan(false);
+          bunyikanKesan('salah');
+          status.innerText += " ❌ SALAH! Kura-kura kekal di tempat.";
+          status.style.color = "red";
+          
+          indeksSoalan++;
+          setTimeout(muatPusinganSemasa, 2000);
+        }
+      };
+
+      pengecam.onerror = function() {
+        document.getElementById('status').innerText = "Ralat pendengaran/suara tidak jelas. Sila tekan butang dan cuba sebut semula.";
+        document.getElementById('status').style.color = "#d97706";
+        document.getElementById('butangAksi').disabled = false;
+      };
+    }
+
+    function tunjukLencanaDorongan(tunjuk) {
+      document.getElementById('lencanaDorongan').style.visibility = tunjuk ? 'visible' : 'hidden';
+    }
+
+    function tamatkanPermainan(kuraMenang) {
+      permainanTamat = true;
+      clearInterval(pemasaArnab);
+      document.getElementById('butangAksi').style.display = 'none';
+
+      document.getElementById('paparanNamaMurid').innerText = namaPelajar;
+      document.getElementById('mataAkhir').innerText = markah;
+      document.getElementById('peratusAkhir').innerText = markah;
+
+      let ulasan = "";
+      if (markah === 100) {
+        ulasan = "Cemerlang! Sebutan anda sangat jelas dan tepat. Anda mencapai markah penuh 100%!";
+      } else if (markah >= 60) {
+        ulasan = "Syabas! Sebutan anda baik, tetapi masih perlu sedikit latihan pada kelajuan dan ketepatan sebutan. Teruskan berusaha!";
+      } else {
+        ulasan = "Jangan berputus asa! Anda perlu lebih banyak latihan menyebut perkataan dengan jelas. Cuba lagi bersama Kura-kura!";
+      }
+
+      document.getElementById('teksUlasanGuru').innerText = ulasan;
+      document.getElementById('papanSkor').style.display = 'block';
+
+      if (kuraMenang) {
+        document.getElementById('keputusanKeputusan').innerText = "🎉 TAHNIAH! KURA-KURA MENANG!";
+        document.getElementById('keputusanKeputusan').style.color = "green";
+        sebutTeks("Tahniah! Kura-kura memenangi perlumbaan!");
+      } else {
+        document.getElementById('keputusanKeputusan').innerText = "🐰 ARNAB MEMENANGI PERLUMBAAN!";
+        document.getElementById('keputusanKeputusan').style.color = "red";
+        sebutTeks("Arnab menang kali ini. Cuba lagi!");
+      }
+
+      hantarKeputusanGame(namaPelajar, markah, ulasan);
+    }
+
+    function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+      const statusEl = document.getElementById("status-sheet");
+      statusEl.innerText = "⏳ Menghantar keputusan ke Google Sheets...";
+      statusEl.style.color = "#0284c7";
+
+      const dataGame = {
+        nama: namaMurid,
+        book: BUKU_CERITA,
+        game: NOMBOR_GAME,
+        gameCol: "G3",
+        skor: skorMurid,
+        ulasan: ulasanGame || ""
+      };
+
+      fetch(URL_WEB_APP, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(dataGame)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.result === "success") {
+          statusEl.innerText = "✅ Keputusan Game 3 berjaya disimpan dalam Google Sheets!";
+          statusEl.style.color = "#059669";
+        } else {
+          statusEl.innerText = "⚠️ Gagal menyimpan keputusan: " + (data.error || "Ralat tidak diketahui");
+          statusEl.style.color = "#dc2626";
+        }
+      })
+      .catch(error => {
+        console.error("Ralat Penghantaran:", error);
+        statusEl.innerText = "⚠️ Ralat rangkaian semasa menghantar keputusan.";
+        statusEl.style.color = "#dc2626";
+      });
+    }
+  </script>
+</body>
+</html>

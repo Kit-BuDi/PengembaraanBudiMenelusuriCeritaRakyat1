@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijak Kata - Bawang Putih Bawang Merah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
+    html, body { width: 100%; min-height: 100vh; }
+    body { background-color: #a8e6cf; background-image: radial-gradient(#ffd3b6 15%, transparent 16%), radial-gradient(#ff8b94 15%, transparent 16%); background-size: 60px 60px; background-position: 0 0, 30px 30px; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .game-card { background: #ffffff; width: 100%; max-width: 700px; border-radius: 30px; box-shadow: 0 15px 0px #88d8b0, 0 25px 30px rgba(0, 0, 0, 0.15); border: 5px solid #ffaaa5; padding: 30px; text-align: center; position: relative; margin: 0 auto; }
+    .header-title-container { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 5px; }
+    .mascot-header-img { width: 65px; height: auto; object-fit: contain; filter: drop-shadow(0 5px 0px rgba(0,0,0,0.1)); animation: bounce 2s infinite ease-in-out; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .header h1 { font-family: 'Fredoka One', cursive; font-size: 2.5rem; color: #ff6b6b; text-shadow: 3px 3px 0px #ffd3b6; letter-spacing: 1px; }
+    .subtitle { color: #4ecdc4; font-weight: 700; font-size: 1.1rem; }
+    .start-screen { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 10px; }
+    .mascot-large { width: 110px; height: auto; filter: drop-shadow(0 8px 0px rgba(0,0,0,0.08)); margin-bottom: 5px; animation: bounce 2.5s infinite ease-in-out; }
+    .instructions-box { background: #fff9e6; border: 3px dashed #ffe17d; border-radius: 20px; padding: 15px 20px; width: 100%; max-width: 500px; text-align: left; }
+    .instructions-box h3 { font-family: 'Fredoka One', cursive; color: #ff9f43; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
+    .instructions-box ul { list-style-type: none; display: flex; flex-direction: column; gap: 8px; }
+    .instructions-box li { font-size: 0.95rem; font-weight: 700; color: #576574; display: flex; align-items: center; gap: 8px; }
+    .input-group { width: 100%; max-width: 380px; text-align: center; margin-top: 5px; }
+    .input-group label { display: block; font-weight: 700; color: #ff6b6b; margin-bottom: 8px; font-size: 1.05rem; }
+    .input-group input { width: 100%; padding: 12px 18px; border: 4px solid #4ecdc4; border-radius: 20px; font-size: 1.1rem; font-weight: 700; text-align: center; color: #2c3e50; outline: none; background: #f7fff7; box-shadow: inset 0 4px 0 rgba(0,0,0,0.05); }
+    .input-group input:focus { border-color: #ff6b6b; }
+    .game-screen { display: none; }
+    .player-welcome { font-size: 1.1rem; font-weight: 700; color: #ff6b6b; margin-bottom: 10px; background: #ffe3e3; display: inline-block; padding: 6px 18px; border-radius: 15px; }
+    .badge-info { display: inline-block; background: #ffd32a; color: #4b4b4b; padding: 6px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 700; margin-top: 5px; box-shadow: 0 4px 0 #ffa801; }
+    .progress-bar { width: 100%; height: 14px; background: #e0e0e0; border-radius: 10px; margin: 15px 0 10px 0; overflow: hidden; border: 2px solid #ccc; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #ffdd59, #ff5e57); width: 10%; transition: width 0.4s ease; border-radius: 10px; }
+    .stats { display: flex; justify-content: space-between; color: #3d3d3d; font-weight: 700; font-size: 0.95rem; margin-bottom: 12px; }
+    .section-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #ff6b6b; margin-bottom: 6px; font-weight: 700; }
+    .scramble-box, .spoken-box { background: #f1f2f6; border: 3px dashed #ced6e0; border-radius: 20px; padding: 15px; margin-bottom: 15px; min-height: 85px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .spoken-box { border: 3px solid #4ecdc4; background: #e8f8f5; }
+    .letter-card { background: #ff9f43; color: white; font-family: 'Fredoka One', cursive; font-size: 1.6rem; width: 45px; height: 55px; display: flex; justify-content: center; align-items: center; border-radius: 12px; box-shadow: 0 5px 0 #ee5253; transition: transform 0.2s ease; text-shadow: 1px 2px 0px rgba(0,0,0,0.2); }
+    .letter-card.spoken { background: #54a0ff; box-shadow: 0 5px 0 #2e86de; }
+    .letter-card.correct { background: #1dd1a1 !important; box-shadow: 0 5px 0 #10ac84 !important; transform: scale(1.08); }
+    .letter-card.wrong { background: #ff6b6b !important; box-shadow: 0 5px 0 #ee5253 !important; transform: scale(1.08); }
+    .space-card { width: 15px; }
+    .mic-status { margin-bottom: 15px; padding: 10px; border-radius: 15px; font-size: 0.95rem; font-weight: 700; background: #f7f1e3; color: #aaa69d; border: 2px solid #d1ccc0; }
+    .mic-status.listening { background: #ff7675; color: white; border: 2px solid #d63031; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    .controls { display: flex; gap: 10px; justify-content: center; }
+    .btn { padding: 12px 20px; border: none; border-radius: 20px; font-family: 'Fredoka One', cursive; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; letter-spacing: 0.5px; }
+    .btn-start { background: #1dd1a1; color: white; width: 100%; max-width: 380px; box-shadow: 0 6px 0 #10ac84; }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #10ac84; }
+    .btn-mic { background: #54a0ff; color: white; flex: 2; box-shadow: 0 6px 0 #2e86de; }
+    .btn-mic:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #2e86de; }
+    .btn-skip { background: #c8d6e5; color: #222f3e; flex: 1; box-shadow: 0 6px 0 #8395a7; }
+    .btn-skip:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #8395a7; }
+    .btn-reset { background: #ff6b6b; color: white; box-shadow: 0 6px 0 #ee5253; width: 100%; max-width: 300px; }
+    .btn:active { transform: translateY(4px) !important; box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important; }
+    .result-screen { display: none; }
+    .result-score { font-family: 'Fredoka One', cursive; font-size: 3.5rem; color: #ff9f43; text-shadow: 3px 3px 0 #ee5253; margin: 10px 0; }
+    .feedback-box { background: #f1f2f6; border-left: 6px solid #ff9f43; padding: 15px; border-radius: 15px; margin: 15px 0; text-align: left; }
+    .feedback-title { font-weight: bold; color: #222f3e; margin-bottom: 5px; font-size: 1rem; }
+    .feedback-desc { color: #576574; font-size: 0.95rem; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    <div class="header">
+      <div class="header-title-container">
+        <img src="https://i.ibb.co/QsdqwM6/budi.png" alt="Maskot Pemain Utama" class="mascot-header-img">
+        <h1>Bijak Kata</h1>
+      </div>
+      <p class="subtitle">🌟 Kisah Bawang Putih & Bawang Merah 🌟</p>
+    </div>
+
+    <hr style="border: none; border-top: 3px dashed #ffd3b6; margin: 15px 0;">
+
+    <div id="start-screen" class="start-screen">
+      <img src="https://i.ibb.co/QsdqwM6/budi.png" alt="Maskot Pemain Utama" class="mascot-large">
+
+      <div class="instructions-box">
+        <h3>📖 Cara Bermain:</h3>
+        <ul>
+          <li>🧩 <b>1. Lihat Huruf:</b> Perhatikan huruf-huruf berterabur yang dipaparkan.</li>
+          <li>🎙️ <b>2. Sebut Jawapan:</b> Tekan butang <b>"Sebut Jawapan"</b> dan sebut perkataan yang betul dengan jelas.</li>
+          <li>✨ <b>3. Kumpul Markah:</b> Huruf akan disusun secara automatik mengikut sebutan anda. Kumpul markah tertinggi!</li>
+        </ul>
+      </div>
+
+      <div class="input-group">
+        <label for="player-name">Sila masukkan nama anda:</label>
+        <input type="text" id="player-name" placeholder="Tulis nama di sini..." autocomplete="off">
+      </div>
+      <button class="btn btn-start" onclick="startGame()">Mula Permainan 🚀</button>
+    </div>
+
+    <div id="game-container" class="game-screen">
+      <div class="player-welcome" id="player-display">Selamat Bermain!</div>
+      <br>
+      <div class="badge-info" id="type-badge">6 Soalan Pertama: 1 Perkataan</div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+
+      <div class="stats">
+        <span id="question-count">Soalan 1 / 10</span>
+        <span id="score">Markah: 0 / 100</span>
+      </div>
+
+      <div class="section-title">Huruf Berterabur</div>
+      <div class="scramble-box" id="scramble-container"></div>
+
+      <div class="section-title">Susunan Perkataan Sebutan</div>
+      <div class="spoken-box" id="spoken-container">
+        <span style="color: #a4b0be; font-size: 0.95rem;" id="placeholder-text">Sebut jawapan untuk susun huruf...</span>
+      </div>
+
+      <div class="mic-status" id="mic-status">
+        Tekan 'Sebut Jawapan' dan mula bercakap! 🎙️
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-mic" id="btn-speak" onclick="toggleListening()">🎙️ Sebut Jawapan</button>
+        <button class="btn btn-skip" onclick="nextQuestion()">Langkau ➡️</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+      <h2 style="font-family: 'Fredoka One', cursive; color: #ff6b6b; font-size: 2rem;">Permainan Tamat! 🎉</h2>
+      <p style="color: #576574; font-size: 1rem; font-weight: 700; margin-top: 5px;" id="result-player-name">Tahniah!</p>
+      <div class="result-score" id="final-score">0 / 100</div>
+      
+      <div class="feedback-box">
+        <div class="feedback-title" id="feedback-title">Ulasan Tahap:</div>
+        <div class="feedback-desc" id="feedback-desc">-</div>
+      </div>
+
+      <button class="btn btn-reset" onclick="restartGame()">🔄 Main Semula</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { answer: "BAWANG", scrambled: "A W N G A B", type: "1 Perkataan" },
+      { answer: "PERIGI", scrambled: "R I G P E I", type: "1 Perkataan" },
+      { answer: "LABU", scrambled: "U B A L", type: "1 Perkataan" },
+      { answer: "TIRI", scrambled: "R I T I", type: "1 Perkataan" },
+      { answer: "NENEK", scrambled: "E K N N E", type: "1 Perkataan" },
+      { answer: "EMAS", scrambled: "M S A E", type: "1 Perkataan" },
+      { answer: "BAWANG PUTIH", scrambled: "A W N G A B   U T H I P", type: "2 Perkataan" },
+      { answer: "BAWANG MERAH", scrambled: "A W N G A B   E M A R H", type: "2 Perkataan" },
+      { answer: "PERIUK EMAS", scrambled: "R I U K P E   M A S E", type: "2 Perkataan" },
+      { answer: "MAK KUNDUR", scrambled: "K A M   D U N U R K", type: "2 Perkataan" }
+    ];
+
+    let playerName = '';
+    let currentIndex = 0;
+    let score = 0; 
+    let isListening = false;
+    let isProcessingAnswer = false;
+    let recognition = null;
+    let lastSpokenText = '';
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSfx(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.05);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } 
+      else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } 
+      else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.setValueAtTime(110, now + 0.15);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } 
+      else if (type === 'win') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554.37, now + 0.1);
+        osc.frequency.setValueAtTime(659.25, now + 0.2);
+        osc.frequency.setValueAtTime(880, now + 0.3);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+    }
+
+    function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+      var scriptURL = 'https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec';
+
+      var dataGame = {
+        nama: namaMurid,
+        book: 'BAWANG PUTIH BAWANG MERAH',
+        game: 3,
+        skor: skorMurid,
+        ulasan: ulasanGame || ''
+      };
+
+      fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(dataGame)
+      })
+      .then(function(response) { return response.json(); })
+      .then(function(data) {
+        if (data.result === 'success') {
+          console.log('Data berjaya disimpan ke partition: ' + data.partition);
+        } else {
+          console.error('Ralat simpan data:', data.error);
+        }
+      })
+      .catch(function(error) {
+        console.error('Ralat rangkaian/server:', error);
+      });
+    }
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ms-MY';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        lastSpokenText = '';
+        updateMicStatus('Mendengar... Sebut jawapan sekarang! 🎧', true);
+        document.getElementById('btn-speak').innerText = '⏹️ Henti';
+      };
+
+      recognition.onresult = (event) => {
+        if (isProcessingAnswer) return;
+
+        let currentTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          currentTranscript += event.results[i][0].transcript;
+        }
+        
+        lastSpokenText = currentTranscript
+          .replace(/[^a-zA-Z ]/g, '')
+          .toUpperCase()
+          .trim();
+
+        renderSpokenLetters(lastSpokenText, 'normal');
+
+        if (lastSpokenText === questions[currentIndex].answer) {
+          isProcessingAnswer = true;
+          recognition.stop();
+          showResult(true);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech Recognition Error:', event.error);
+        updateMicStatus('Ops! Mikrofon tidak mengesan suara.', false);
+        stopListeningState();
+      };
+
+      recognition.onend = () => {
+        stopListeningState();
+        
+        if (!isProcessingAnswer && lastSpokenText !== '') {
+          isProcessingAnswer = true;
+          if (lastSpokenText === questions[currentIndex].answer) {
+            showResult(true);
+          } else {
+            showResult(false);
+          }
+        }
+      };
+    } else {
+      alert('Pelayar web anda tidak menyokong pengecaman suara. Sila guna Google Chrome atau Edge.');
+    }
+
+    function startGame() {
+      const input = document.getElementById('player-name').value.trim();
+      if (!input) {
+        alert('Sila masukkan nama anda dahulu untuk mula!');
+        return;
+      }
+      playerName = input;
+      playSfx('click');
+
+      document.getElementById('player-display').innerText = `Selamat Bermain, ${playerName}! 👋`;
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('game-container').style.display = 'block';
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isProcessingAnswer = false;
+      lastSpokenText = '';
+      const q = questions[currentIndex];
+      document.getElementById('question-count').innerText = `Soalan ${currentIndex + 1} / 10`;
+      document.getElementById('type-badge').innerText = `Kategori: ${q.type}`;
+      document.getElementById('progress').style.width = `${((currentIndex + 1) / 10) * 100}%`;
+      updateMicStatus("Tekan 'Sebut Jawapan' dan mula bercakap! 🎙️", false);
+
+      const spokenContainer = document.getElementById('spoken-container');
+      spokenContainer.innerHTML = '<span style="color: #a4b0be; font-size: 0.95rem;" id="placeholder-text">Sebut jawapan untuk susun huruf...</span>';
+
+      const scrambleContainer = document.getElementById('scramble-container');
+      scrambleContainer.innerHTML = '';
+      
+      q.scrambled.split('').forEach(char => {
+        if (char === ' ') {
+          const space = document.createElement('div');
+          space.className = 'space-card';
+          scrambleContainer.appendChild(space);
+        } else {
+          const letter = document.createElement('div');
+          letter.className = 'letter-card';
+          letter.innerText = char;
+          scrambleContainer.appendChild(letter);
+        }
+      });
+    }
+
+    function renderSpokenLetters(text, status = 'normal') {
+      const spokenContainer = document.getElementById('spoken-container');
+      spokenContainer.innerHTML = '';
+
+      if (!text) {
+        spokenContainer.innerHTML = '<span style="color: #a4b0be; font-size: 0.95rem;">Sebut jawapan untuk susun huruf...</span>';
+        return;
+      }
+
+      let statusClass = '';
+      if (status === 'correct') statusClass = 'correct';
+      if (status === 'wrong') statusClass = 'wrong';
+
+      text.split('').forEach(char => {
+        if (char === ' ') {
+          const space = document.createElement('div');
+          space.className = 'space-card';
+          spokenContainer.appendChild(space);
+        } else {
+          const letter = document.createElement('div');
+          letter.className = `letter-card spoken ${statusClass}`;
+          letter.innerText = char;
+          spokenContainer.appendChild(letter);
+        }
+      });
+    }
+
+    function toggleListening() {
+      playSfx('click');
+      if (!recognition || isProcessingAnswer) return;
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    function stopListeningState() {
+      isListening = false;
+      document.getElementById('btn-speak').innerText = '🎙️ Sebut Jawapan';
+      const statusText = document.getElementById('mic-status').innerText;
+      if (statusText.includes('Mendengar') && !isProcessingAnswer) {
+        updateMicStatus('Sedia! Tekan butang untuk cuba lagi.', false);
+      }
+    }
+
+    function updateMicStatus(text, listening) {
+      const statusElem = document.getElementById('mic-status');
+      statusElem.innerText = text;
+      if (listening) {
+        statusElem.classList.add('listening');
+      } else {
+        statusElem.classList.remove('listening');
+      }
+    }
+
+    function showResult(isCorrect) {
+      if (isCorrect) {
+        score += 10;
+        playSfx('correct');
+        document.getElementById('score').innerText = `Markah: ${score} / 100`;
+        updateMicStatus('🌟 TEPAT SEKALI! BAGUS! (+10 Markah)', false);
+        renderSpokenLetters(questions[currentIndex].answer, 'correct');
+      } else {
+        playSfx('wrong');
+        updateMicStatus(`❌ ALAMAK! Jawapan betul ialah: ${questions[currentIndex].answer}`, false);
+        renderSpokenLetters(lastSpokenText, 'wrong');
+      }
+
+      setTimeout(() => {
+        nextQuestion();
+      }, 1600);
+    }
+
+    function nextQuestion() {
+      playSfx('click');
+      if (isListening && recognition) {
+        recognition.stop();
+      }
+
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        loadQuestion();
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      playSfx('win');
+      document.getElementById('game-container').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+      document.getElementById('result-player-name').innerText = `Syabas dan Tahniah, ${playerName}! ✨`;
+      document.getElementById('final-score').innerText = `${score} / 100`;
+
+      let title = '';
+      let desc = '';
+
+      if (score >= 85) {
+        title = '🏆 WIRA BIJAK KATA (Hebat Sangat!)';
+        desc = 'Wah, hebatnya! Sebutan anda sangat jelas dan pandai menyusun perkataan cerita Bawang Putih Bawang Merah!';
+      } else if (score >= 65) {
+        title = '🌟 BINTANG HEBAT (Sangat Baik!)';
+        desc = 'Pandai! Kebanyakan perkataan berjaya disebutkan dengan betul. Teruskan usaha!';
+      } else if (score >= 45) {
+        title = '👍 PEMAIN BERANI (Boleh Cuba Lagi)';
+        desc = 'Pencapaian yang baik! Cuba teliti isi kandungan cerita dan sebut dengan lancar ya nanti.';
+      } else {
+        title = '💡 USAHA TANGGA KEJAYAAN';
+        desc = 'Jangan putus asa! Boleh baca semula cerita Bawang Putih & Bawang Merah dan main sekali lagi!';
+      }
+
+      document.getElementById('feedback-title').innerText = title;
+      document.getElementById('feedback-desc').innerText = desc;
+
+      hantarKeputusanGame(playerName, score, title);
+    }
+
+    function restartGame() {
+      playSfx('click');
+      currentIndex = 0;
+      score = 0;
+      document.getElementById('score').innerText = `Markah: 0 / 100`;
+      document.getElementById('result-screen').style.display = 'none';
+      document.getElementById('game-container').style.display = 'block';
+      loadQuestion();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kembara Budi: Kuasa Mantera Bawang Putih</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .game-card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      max-width: 650px;
+      width: 100%;
+      text-align: center;
+      border: 4px solid #fff;
+      box-sizing: border-box;
+    }
+    h1 { color: #2e7d32; margin: 5px 0; font-size: 1.8em; }
+    h2 { color: #1b5e20; margin: 5px 0; font-size: 1.2em; }
+    p { font-size: 1em; color: #333; margin: 8px 0; }
+    
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      margin: 10px 0;
+    }
+    canvas {
+      width: 100%;
+      height: 250px;
+      background-color: #70c5ce;
+      border-radius: 12px;
+      border: 3px solid #2e7d32;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    input[type="text"] {
+      width: 80%;
+      padding: 12px;
+      margin: 10px 0 15px 0;
+      font-size: 1.1em;
+      border: 2px solid #81c784;
+      border-radius: 10px;
+      text-align: center;
+      outline: none;
+    }
+    button {
+      background: linear-gradient(to bottom, #4caf50, #388e3c);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1em;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 6px;
+      box-shadow: 0 4px #2e7d32;
+      transition: all 0.1s ease;
+    }
+    button:active {
+      box-shadow: 0 1px #2e7d32;
+      transform: translateY(3px);
+    }
+    
+    .btn-mic { 
+      background: linear-gradient(to bottom, #e64a19, #bf360c); 
+      box-shadow: 0 4px #801300; 
+      font-size: 1.1em; 
+      padding: 14px 28px; 
+      margin-top: 10px;
+    }
+    
+    .box-story {
+      background: #f1f8e9;
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 5px solid #558b2f;
+      text-align: left;
+      font-size: 0.95em;
+      line-height: 1.4;
+    }
+
+    .instructions-box {
+      background: #e8f5e9;
+      border: 2px dashed #4caf50;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 15px 0;
+      text-align: left;
+    }
+
+    .instructions-box h3 {
+      margin: 0 0 8px 0;
+      color: #1b5e20;
+      font-size: 1.05em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .instructions-box ol {
+      margin: 0;
+      padding-left: 20px;
+      color: #2e7d32;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+    
+    .mantra-box {
+      background: #fffde7;
+      border: 2px dashed #fbc02d;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    
+    .status-text { font-weight: bold; font-size: 1.1em; margin: 10px 0; min-height: 25px; }
+    .status-sheet {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      background-color: #f0f4f8;
+    }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    
+    <!-- 1. PAPAN PERMULAAN -->
+    <div id="start-screen">
+      <h1>✨ Budi & Mantera Ajaib Bawang Putih ✨</h1>
+      <p><i>Gunakan Suara Murni Anda Untuk Membantu Bawang Putih!</i></p>
+      <hr>
+
+      <!-- PANDUAN / CARA BERMAIN -->
+      <div class="instructions-box">
+        <h3>📜 Cara-Cara Bermain:</h3>
+        <ol>
+          <li>Masukkan <b>Nama Murid</b> pada ruangan yang disediakan di bawah.</li>
+          <li>Tekan <b>MULA SERU MANTERA!</b> untuk memulakan pengembaraan.</li>
+          <li>Dengar dengan teliti cerita dan sebutan mantera daripada Budi.</li>
+          <li>Tekan butang mikrofon merah 🎙️ dan <b>sebut mantera ajaib dengan jelas</b>.</li>
+          <li>Kumpul markah penuh <b>100 Markah</b> untuk membantu Bawang Putih!</li>
+        </ol>
+      </div>
+
+      <p><b>Sila masukkan nama anda untuk menjadi Rakan Ajaib Budi:</b></p>
+      <input type="text" id="player-name" placeholder="Nama Murid..." autocomplete="off">
+      <br>
+      <button onclick="startGame()">🧙‍♂️ MULA SERU MANTERA!</button>
+    </div>
+
+    <!-- 2. SKRIN PERMAINAN -->
+    <div id="game-screen" class="hide">
+      <h2 id="phase-title">Babak Cerita</h2>
+      
+      <div id="canvas-container">
+        <canvas id="gameCanvas" width="600" height="250"></canvas>
+      </div>
+
+      <div class="box-story">
+        <p id="story-text">Situasi Budi...</p>
+      </div>
+
+      <div class="mantra-box">
+        <p style="margin: 0; color: #f57f17; font-weight: bold;">🔮 MANTERA AJAIB (Sebut SEMUA perkataan dengan tepat):</p>
+        <p id="target-mantra" style="color: #d32f2f; font-size: 1.3em; font-weight: bold; margin: 5px 0;">-</p>
+      </div>
+
+      <div>
+        <button class="btn-mic" onclick="startSpeechRecognition()">🎙️ SERU MANTERA SEKARANG!</button>
+      </div>
+      
+      <p class="status-text" id="status-msg"></p>
+      <p>⭐ Skor Tenaga Ajaib: <b><span id="current-score" style="color:#e65100; font-size: 1.3em;">0</span> / 100</b></p>
+    </div>
+
+    <!-- 3. PAPAN KEPUTUSAN -->
+    <div id="end-screen" class="hide">
+      <h1>🎉 TAHNIAH PENGEMBARA! 🎉</h1>
+      <h3 id="final-player-name">Syabas Murid!</h3>
+      
+      <div style="background: #fffde7; padding: 15px; border-radius: 12px; border: 2px dashed #fbc02d; margin: 15px 0;">
+        <h2>SKOR MANTERA AKHIR</h2>
+        <h1 id="final-score" style="font-size: 3em; color: #e65100; margin: 0;">0 / 100</h1>
+      </div>
+
+      <div class="box-story" style="background: #e3f2fd; border-left-color: #1976d2;">
+        <h3>📝 Ulasan Budi & Guru:</h3>
+        <p id="teacher-feedback">-</p>
+      </div>
+
+      <div id="status-sheet" class="status-sheet">Menunggu keputusan...</div>
+      <br>
+      <button onclick="location.reload()">🔄 Main Semula</button>
+    </div>
+
+  </div>
+
+  <script>
+    // TETAPAN GOOGLE SHEETS
+    const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec";
+    const BUKU_CERITA = "BAWANG PUTIH BAWANG MERAH";
+    const NOMBOR_GAME = 3;
+
+    // ASET IMAGES DARI PAUTAN GOOGLE DRIVE
+    const images = {};
+    function loadImage(key, url) {
+      images[key] = new Image();
+      images[key].crossOrigin = "anonymous";
+      images[key].src = url + "=s0";
+    }
+
+    loadImage("budi", "https://lh3.googleusercontent.com/d/1f8bVB4zwAIz8aFqoz1nlQJes1l7_5dw_");
+    loadImage("bawangPutih", "https://lh3.googleusercontent.com/d/1VFuu14wub9Xf5C6BxuPeB-zM3ETq8URi");
+    loadImage("bawangMerah", "https://lh3.googleusercontent.com/d/1XUzLP9HBppdXkmEBU9CP2xJc0L_HRP2M");
+    loadImage("labu", "https://lh3.googleusercontent.com/d/1x0QMZ_bPGNvWH8j1QU4V1a_uiOeM8SDE");
+    loadImage("ibuTiri", "https://lh3.googleusercontent.com/d/1SBupGylNg9AZZ-38KbxzTeYs80ssHy4t");
+    loadImage("nenek", "https://lh3.googleusercontent.com/d/14AjTKhrZjG6VeMfpLQAwp6RvuyffXlRj");
+
+    const challenges = [
+      {
+        phase: "Babak 1 – Kesabaran di Sungai",
+        story: "Bawang Putih kehilangan kain ibu tirinya di sungai dan perlu terus berusaha walaupun susah.",
+        failMsg: "Aduh, belum berjaya! Mari kita cuba sekali lagi dengan lebih sabar.",
+        mantra: "Sabar, Tabah, Berjaya!",
+        bg: "river"
+      },
+      {
+        phase: "Babak 2 – Kerajinan di Pondok Nenek",
+        story: "Bawang Putih bertemu seorang nenek tua dan membantu mengemas rumah tanpa mengeluh.",
+        failMsg: "Kerja masih belum selesai! Ayuh, kita bantu nenek dengan lebih rajin.",
+        mantra: "Rajin, Cekap, Siap!",
+        bg: "hut"
+      },
+      {
+        phase: "Babak 3 – Kejujuran dan Labu Ajaib",
+        story: "Nenek meminta Bawang Putih memilih labu besar atau kecil. Bawang Putih memilih labu kecil kerana tidak tamak.",
+        failMsg: "Labu masih terkunci! Ingat, hati yang jujur membawa kebaikan.",
+        mantra: "Jujur, Ikhlas, Bersinar!",
+        bg: "pumpkin"
+      },
+      {
+        phase: "Babak 4 – Perisai Kebaikan",
+        story: "Ibu tiri dan Bawang Merah marah selepas melihat Bawang Putih membawa pulang labu kecil. Bawang Putih tetap tenang dan tidak membalas kemarahan mereka.",
+        failMsg: "Kita belum berjaya membantu Bawang Putih. Jangan takut, teruskan dengan hati yang baik!",
+        mantra: "Kebaikan, Kuasa Hebat!",
+        bg: "home"
+      },
+      {
+        phase: "Babak 5 – Kasih Sayang",
+        story: "Labu kecil dibelah dan ternyata mengandungi permata. Bawang Putih tidak menjadi sombong atau tamak, sebaliknya berkongsi rezeki dan menunjukkan kasih sayang.",
+        failMsg: "Kasih sayang belum tersebar. Ayuh, kita tunjukkan kebaikan kepada semua!",
+        mantra: "Kasih Mekar, Sayang!",
+        bg: "final"
+      }
+    ];
+
+    let playerName = "";
+    let currentIdx = 0;
+    let totalScore = 0;
+    let attempts = 0;
+
+    // --- SOUND EFFECT AJAIB ---
+    function playMagicSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.1 + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.1);
+          osc.stop(audioCtx.currentTime + idx * 0.1 + 0.3);
+        });
+      } catch(e) { console.log(e); }
+    }
+
+    // --- TETAPAN ENJIN SUARA AI ---
+    let availableVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = speechSynthesis.getVoices();
+      }
+    }
+    loadVoices();
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function playTextToSpeech(text, callbackOnEnd) {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+
+      let spokenSpeech = text;
+
+      const utterance = new SpeechSynthesisUtterance(spokenSpeech);
+      
+      let selectedVoice = availableVoices.find(v => v.lang === 'ms-MY') || 
+                          availableVoices.find(v => v.lang.includes('ms')) || 
+                          availableVoices.find(v => v.lang.includes('id')) || null;
+
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+
+      utterance.lang = 'ms-MY';
+      utterance.rate = 0.85; 
+      utterance.pitch = 1.1;  
+
+      utterance.onstart = function() { 
+        budiMouthOpen = true; 
+      };
+      utterance.onend = function() { 
+        budiMouthOpen = false; 
+        if(callbackOnEnd) callbackOnEnd();
+      };
+
+      speechSynthesis.speak(utterance);
+    }
+
+    // --- ENJIN ANIMASI CANVAS ---
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let budiX = 50;
+    let budiY = 220;
+    let budiMouthOpen = false;
+    let isMoving = false;
+    let particles = [];
+    let magicAura = false;
+
+    // FUNGSI MELUKIS GAMBAR PROPORSIONAL (MENGELAKKAN PENYEK)
+    function drawCharProportional(img, x, bottomY, targetHeight) {
+      if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        const aspectRatio = img.naturalWidth / img.naturalHeight;
+        const width = targetHeight * aspectRatio;
+        const topY = bottomY - targetHeight;
+        
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(img, x - width / 2, topY, width, targetHeight);
+        ctx.restore();
+      }
+    }
+
+    // FUNGSI LUKIS POKOK KAMPUNG
+    function drawTree(x, y) {
+      ctx.fillStyle = "#5D4037";
+      ctx.fillRect(x - 8, y - 40, 16, 40); // Batang
+      ctx.fillStyle = "#2E7D32";
+      ctx.beginPath(); ctx.arc(x, y - 50, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 18, y - 38, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 18, y - 38, 22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // FUNGSI LUKIS RUMAH KAMPUNG TRADISIONAL
+    function drawKampungHouse(x, y) {
+      // Tiang Panggung
+      ctx.fillStyle = "#4E342E";
+      for (let i = 10; i <= 130; i += 30) {
+        ctx.fillRect(x + i, y - 25, 8, 25);
+      }
+      // Badan Rumah (Kayu)
+      ctx.fillStyle = "#8D6E63";
+      ctx.fillRect(x, y - 95, 140, 70);
+      
+      // Garisan Papan Kayu
+      ctx.strokeStyle = "#6D4C41";
+      ctx.lineWidth = 1.5;
+      for (let h = y - 85; h < y - 25; h += 10) {
+        ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + 140, h); ctx.stroke();
+      }
+
+      // Bumbung Segi Tiga Tradisional (Limas)
+      ctx.fillStyle = "#5D4037";
+      ctx.beginPath();
+      ctx.moveTo(x - 15, y - 95);
+      ctx.lineTo(x + 70, y - 140);
+      ctx.lineTo(x + 155, y - 95);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pintu & Tingkap
+      ctx.fillStyle = "#3E2723";
+      ctx.fillRect(x + 20, y - 80, 25, 25); // Tingkap
+      ctx.fillRect(x + 85, y - 85, 30, 60); // Pintu
+      
+      // Tangga Rumah
+      ctx.fillStyle = "#A1887F";
+      ctx.fillRect(x + 80, y - 25, 40, 25);
+    }
+
+    function drawScene() {
+      const bgType = challenges[currentIdx] ? challenges[currentIdx].bg : "river";
+      const time = Date.now() / 20;
+
+      // 1. LATAR BELAKANG SKY & GRASS (SUBUR & HIJAU)
+      if (bgType === "final") {
+        // Langit Ajaib Senja/Pagi yang Indah & Ceria
+        let grad = ctx.createLinearGradient(0, 0, 0, 250);
+        grad.addColorStop(0, "#E0F7FA");
+        grad.addColorStop(1, "#A5D6A7");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 600, 250);
+        
+        // Rumput Hijau Pekat Berbunga
+        ctx.fillStyle = "#388E3C";
+        ctx.fillRect(0, 150, 600, 100);
+
+        // Pokok-pokok Kampung & Bunga
+        drawTree(60, 150);
+        drawTree(140, 150);
+        drawTree(530, 150);
+        drawKampungHouse(360, 175);
+
+        // Bunga-bunga Kecil di Rumput
+        const flowerColors = ["#FFEB3B", "#E91E63", "#FFF", "#FF9800"];
+        for(let fx = 30; fx < 580; fx += 45) {
+          ctx.fillStyle = flowerColors[(fx % 4)];
+          ctx.beginPath(); ctx.arc(fx, 210 + (fx % 15), 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+      } else if (bgType === "home") {
+        // Halaman Rumah Kampung
+        ctx.fillStyle = "#B2EBF2"; ctx.fillRect(0, 0, 600, 150);
+        ctx.fillStyle = "#4CAF50"; ctx.fillRect(0, 150, 600, 100);
+        
+        drawTree(70, 150);
+        drawTree(520, 150);
+        drawKampungHouse(350, 175);
+
+      } else if (bgType === "hut" || bgType === "pumpkin") {
+        // Pondok Nenek Tua di Kampung
+        ctx.fillStyle = "#E0F7FA"; ctx.fillRect(0, 0, 600, 150);
+        ctx.fillStyle = "#4CAF50"; ctx.fillRect(0, 150, 600, 100);
+
+        drawTree(80, 150);
+        drawKampungHouse(380, 175);
+
+      } else {
+        // Sungai (Babak 1)
+        ctx.fillStyle = "#87CEEB"; ctx.fillRect(0, 0, 600, 150);
+        ctx.fillStyle = "#4CAF50"; ctx.fillRect(0, 150, 600, 100);
+        ctx.fillStyle = "#29B6F6"; ctx.fillRect(0, 190, 600, 60);
+        ctx.fillStyle = "#E0F7FA"; ctx.fillRect(time % 600, 205, 80, 4);
+        ctx.fillStyle = "#E91E63"; ctx.fillRect((time * 1.5) % 600, 210, 30, 15);
+      }
+
+      // Awan Penghias Langit
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath(); ctx.arc((time * 0.4) % 650 - 50, 35, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc((time * 0.4) % 650 - 35, 30, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc((time * 0.4) % 650 - 20, 35, 18, 0, Math.PI * 2); ctx.fill();
+
+      // --- SUSUNAN WATAK & LABU AJAIB ---
+      let bounceY = isMoving ? Math.sin(time) * 4 : 0;
+
+      // 1. Lukis Budi (Tinggi 110px)
+      drawCharProportional(images.budi, budiX, budiY + bounceY, 110);
+
+      // 2. Lukis Bawang Putih (Tinggi 110px)
+      drawCharProportional(images.bawangPutih, 270, 220, 110);
+
+      // 3. Watak Tambahan mengikut Babak
+      if (bgType === "hut" || bgType === "pumpkin") {
+        drawCharProportional(images.nenek, 360, 220, 105);
+      } 
+
+      // --- LABU AJAIB (JELAS & KETENGAH) ---
+      if (bgType === "pumpkin" || bgType === "final") {
+        let glow = Math.sin(time/4) * 6;
+        let labuSize = 85 + glow;
+        
+        ctx.fillStyle = "rgba(255, 215, 0, 0.3)";
+        ctx.beginPath();
+        ctx.arc(200, 190, labuSize/1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawCharProportional(images.labu, 200, 225, labuSize);
+      }
+
+      if (bgType === "home") {
+        drawCharProportional(images.ibuTiri, 390, 220, 115);
+        drawCharProportional(images.bawangMerah, 470, 220, 110);
+      }
+
+      // Aura Bercahaya Jika Mantera Berjaya
+      if (magicAura) {
+        ctx.strokeStyle = "#FFD700";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(270, 160, 55 + Math.sin(time/2)*6, 0, Math.PI*2);
+        ctx.stroke();
+      }
+
+      // Efek Zarah (Particles)
+      for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); 
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2); 
+        ctx.fill();
+        p.x += p.vx; p.y += p.vy; p.alpha -= 0.012;
+      }
+      particles = particles.filter(p => p.alpha > 0);
+
+      requestAnimationFrame(drawScene);
+    }
+
+    function triggerMagicFX() {
+      magicAura = true;
+      playMagicSound();
+      for(let i=0; i<60; i++) {
+        particles.push({
+          x: budiX + 20, y: budiY - 50,
+          radius: Math.random() * 7 + 3,
+          color: ["#FFD700", "#FF5722", "#00E676", "#E91E63", "#00E5FF"][Math.floor(Math.random()*5)],
+          vx: (Math.random() - 0.2) * 10,
+          vy: (Math.random() - 0.5) * 8,
+          alpha: 1
+        });
+      }
+      setTimeout(() => { magicAura = false; }, 3000);
+    }
+
+    drawScene();
+
+    // --- TETAPAN MIKROFON ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ms-MY';
+      recognition.interimResults = false;
+
+      recognition.onresult = function(event) {
+        const spokenText = event.results[0][0].transcript;
+        checkMantra(spokenText);
+      };
+
+      recognition.onerror = function() {
+        document.getElementById("status-msg").innerText = "⚠️ Ralat pengecaman suara. Sila cuba seru lagi!";
+      };
+    }
+
+    function startGame() {
+      const input = document.getElementById("player-name").value.trim();
+      if (!input) {
+        alert("Sila masukkan nama anda dahulu!");
+        return;
+      }
+      playerName = input;
+      document.getElementById("start-screen").classList.add("hide");
+      document.getElementById("game-screen").classList.remove("hide");
+      loadChallenge();
+    }
+
+    function loadChallenge() {
+      attempts = 0;
+      document.getElementById("status-msg").innerText = "";
+      const current = challenges[currentIdx];
+      
+      document.getElementById("phase-title").innerText = current.phase;
+      
+      // HANYA BABAK 1 SAHAJA SAPA NAMA MURID
+      let introSpeech = "";
+      if (currentIdx === 0) {
+        introSpeech = `Budi: "Hai ${playerName}! ${current.story}"`;
+      } else {
+        introSpeech = `Budi: "${current.story}"`;
+      }
+      
+      document.getElementById("story-text").innerText = introSpeech;
+      document.getElementById("target-mantra").innerText = `"${current.mantra}"`;
+      document.getElementById("current-score").innerText = totalScore;
+
+      budiX = 40;
+      isMoving = true;
+      let walkInterval = setInterval(() => {
+        if (budiX < 120) {
+          budiX += 3;
+        } else {
+          isMoving = false;
+          clearInterval(walkInterval);
+          
+          document.getElementById("status-msg").style.color = "#0288d1";
+          document.getElementById("status-msg").innerText = "🔊 Budi sedang menceritakan situasi & menyebut mantera...";
+          
+          let spokenIntro = (currentIdx === 0) ? `Hai ${playerName}! ${current.story}` : current.story;
+          const fullText = `${spokenIntro}. Sebut mantera ini: ${current.mantra}`;
+          
+          playTextToSpeech(fullText, function() {
+            document.getElementById("status-msg").style.color = "#2e7d32";
+            document.getElementById("status-msg").innerText = "👉 Tekan butang mikrofon & seru mantera anda!";
+          });
+        }
+      }, 30);
+    }
+
+    function startSpeechRecognition() {
+      if (recognition) {
+        speechSynthesis.cancel();
+        budiMouthOpen = false;
+
+        document.getElementById("status-msg").style.color = "#e64a19";
+        document.getElementById("status-msg").innerText = "🎙️ Mendengar... Seru mantera ajaib anda sekarang!";
+        recognition.start();
+      }
+    }
+
+    function checkMantra(spokenText) {
+      attempts++;
+      const current = challenges[currentIdx];
+      const targetMantra = current.mantra;
+
+      if (isStrictAccurateMantra(spokenText, targetMantra)) {
+        let points = (attempts === 1) ? 20 : 10;
+
+        totalScore += points;
+        document.getElementById("current-score").innerText = totalScore;
+        
+        document.getElementById("status-msg").style.color = "#2e7d32";
+        document.getElementById("status-msg").innerText = `✨ MANTERA AJAIB BERJAYA! (+${points} Markah) "${spokenText}"`;
+        
+        triggerMagicFX();
+        playTextToSpeech(`Syabas! Mantera anda menjadi!`);
+
+        setTimeout(() => { nextChallenge(); }, 3000);
+
+      } else {
+        document.getElementById("status-msg").style.color = "#d32f2f";
+        
+        if (attempts === 1) {
+          const repeatMsg = `${current.failMsg} Dengar Budi sebut: ${targetMantra}!`;
+          document.getElementById("status-msg").innerText = `❌ Sebutan: "${spokenText}". ${repeatMsg} (Percubaan 1/2)`;
+          
+          playTextToSpeech(repeatMsg, function() {
+            document.getElementById("status-msg").innerText = "👉 Tekan mikrofon & sebut SEMUA perkataan dengan tepat!";
+          });
+
+        } else {
+          const failMsg = `${current.failMsg} Jom kita ke babak seterusnya!`;
+          document.getElementById("status-msg").innerText = `❌ "${spokenText}". ${failMsg}`;
+          
+          playTextToSpeech(failMsg, function() {
+            setTimeout(() => { nextChallenge(); }, 1000);
+          });
+        }
+      }
+    }
+
+    function isStrictAccurateMantra(spoken, target) {
+      function cleanAndNormalize(str) {
+        return str
+          .toLowerCase()
+          .replace(/[^a-zA-Z0-9 ]/g, "")
+          .trim()
+          .split(/\s+/);
+      }
+
+      let spokenWords = cleanAndNormalize(spoken);
+      let targetWords = cleanAndNormalize(target);
+
+      if (spokenWords.length < targetWords.length) {
+        return false;
+      }
+
+      for (let i = 0; i < targetWords.length; i++) {
+        if (!spokenWords.includes(targetWords[i])) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function nextChallenge() {
+      currentIdx++;
+      if (currentIdx < challenges.length) {
+        loadChallenge();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      document.getElementById("game-screen").classList.add("hide");
+      document.getElementById("end-screen").classList.remove("hide");
+      
+      document.getElementById("final-player-name").innerText = `Syabas, ${playerName}!`;
+      document.getElementById("final-score").innerText = `${totalScore} / 100`;
+
+      let feedback = "";
+      if (totalScore >= 80) {
+        feedback = `🌟 Luar biasa ${playerName}! Sebutan mantera anda sangat jelas dan padu. Bawang Putih amat gembira dengan bantuan anda!`;
+      } else if (totalScore >= 60) {
+        feedback = `👍 Syabas ${playerName}! Anda berjaya membantu Bawang Putih. Tingkatkan lagi sebutan murni anda!`;
+      } else if (totalScore >= 40) {
+        feedback = `🚴 Usaha yang baik ${playerName}! Anda hampir berjaya sepenuhnya. Cuba lagi untuk skor 100!`;
+      } else {
+        feedback = `🎯 Jangan putus asa ${playerName}! Jom seru mantera bersama Budi sekali lagi!`;
+      }
+
+      document.getElementById("teacher-feedback").innerText = feedback;
+      hantarKeputusanGame(playerName, totalScore, feedback);
+    }
+
+    // FUNGSI PENGHANTARAN KE GOOGLE SHEETS
+    function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+      const statusEl = document.getElementById("status-sheet");
+      statusEl.innerText = "⏳ Menghantar keputusan ke Google Sheets...";
+      statusEl.style.color = "#0284c7";
+
+      const dataGame = {
+        nama: namaMurid,
+        book: BUKU_CERITA,
+        game: NOMBOR_GAME,
+        gameCol: "G3",
+        skor: skorMurid,
+        ulasan: ulasanGame || ""
+      };
+
+      fetch(URL_WEB_APP, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(dataGame)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.result === "success") {
+          statusEl.innerText = "✅ Keputusan Game 3 berjaya disimpan dalam Google Sheets!";
+          statusEl.style.color = "#059669";
+        } else {
+          statusEl.innerText = "⚠️ Gagal menyimpan keputusan: " + (data.error || "Ralat tidak diketahui");
+          statusEl.style.color = "#dc2626";
+        }
+      })
+      .catch(error => {
+        console.error("Ralat Penghantaran:", error);
+        statusEl.innerText = "⚠️ Ralat rangkaian semasa menghantar keputusan.";
+        statusEl.style.color = "#dc2626";
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kembara Budi & Sang Kancil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --accent-gold: #ffca28;
+            --accent-orange: #ff7043;
+            --river-blue: #0288d1;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Latar belakang pemandangan hutan kartun & air terjun */
+            background: linear-gradient(180deg, #70e0d6 0%, #a1c4fd 30%, #4facfe 50%, #00f2fe 100%),
+                        radial-gradient(circle at 50% 100%, #1b5e20, #052407);
+            background-blend-mode: overlay;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            color: #ffffff;
+        }
+
+        #game-card {
+            background: rgba(10, 40, 15, 0.75);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .title {
+            font-family: 'Fredoka One', cursive;
+            color: var(--accent-gold);
+            font-size: 28px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+            margin-bottom: 8px;
+        }
+
+        /* Kotak Manual Permainan */
+        .manual-box {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px dashed #ffe082;
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin: 12px 0;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #f1f8e9;
+        }
+
+        .manual-box h3 {
+            margin: 0 0 6px 0;
+            color: var(--accent-gold);
+            font-family: 'Fredoka One', cursive;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .manual-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .manual-box li {
+            margin-bottom: 4px;
+        }
+
+        #map-container {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            /* Latar Belakang Kartun Hutan, Air Terjun & Sungai */
+            background: 
+                /* Air Terjun Kartun */
+                linear-gradient(180deg, #80deea 0%, #00acc1 40%, transparent 40%),
+                /* Tebing & Pokok Kartun */
+                radial-gradient(circle at 10% 20%, #81c784 0%, #2e7d32 40%),
+                radial-gradient(circle at 90% 20%, #81c784 0%, #1b5e20 40%),
+                /* Padang Rumput */
+                radial-gradient(circle, #66bb6a 0%, #1b5e20 100%);
+            border: 6px solid #1b5e20;
+            border-radius: 25px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .path-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .river-curved {
+            position: absolute;
+            top: 0;
+            left: 250px;
+            width: 240px;
+            height: 100%;
+            background: linear-gradient(180deg, #4fc3f7, #0288d1, #01579b);
+            border-left: 4px dashed rgba(255,255,255,0.7);
+            border-right: 4px dashed rgba(255,255,255,0.7);
+            z-index: 1;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .river-waves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.15), rgba(255,255,255,0.15) 12px, transparent 12px, transparent 24px);
+            animation: flow 2.5s linear infinite;
+        }
+        @keyframes flow {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(30px); }
+        }
+
+        .decor { position: absolute; font-size: 28px; z-index: 2; opacity: 0.9; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4)); }
+
+        .node {
+            position: absolute;
+            width: 55px;
+            height: 55px;
+            background: #ffffff;
+            border: 4px solid var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            z-index: 3;
+            transition: all 0.4s;
+        }
+        .locked { filter: grayscale(100%); opacity: 0.4; }
+        .active-node { 
+            border-color: #00e676 !important; 
+            transform: scale(1.18); 
+            animation: pulse-glow 1.2s infinite alternate; 
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 8px #00e676; }
+            100% { box-shadow: 0 0 25px #00e676; }
+        }
+
+        #node-1 { top: 30px;  left: 20px; }
+        #node-2 { top: 250px; left: 120px; }
+        #node-3 { top: 60px;  left: 270px; background: #e0f7fa; }
+        #node-4 { top: 250px; left: 380px; background: #e0f7fa; }
+        #node-5 { top: 60px;  left: 520px; }
+        #node-6 { top: 250px; left: 640px; }
+
+        #player-team {
+            position: absolute;
+            top: 25px;
+            left: 10px;
+            font-size: 26px;
+            z-index: 10;
+            transition: all 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            background: rgba(255,255,255,0.95);
+            padding: 4px 8px;
+            border-radius: 20px;
+            border: 3px solid #ff9800;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .img-budi {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .obstacle-container {
+            position: absolute;
+            z-index: 6;
+            transition: all 0.6s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #bush-obstacle { top: 235px; left: 100px; font-size: 40px; }
+        .cut-left { animation: cutLeft 0.8s forwards; }
+        .cut-right { animation: cutRight 0.8s forwards; }
+        @keyframes cutLeft { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-35px) rotate(-45deg); opacity: 0; } }
+        @keyframes cutRight { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(35px) rotate(45deg); opacity: 0; } }
+
+        #water-obstacle { top: 50px; left: 260px; font-size: 35px; }
+        .splash-anim { animation: splash 1s forwards; }
+        @keyframes splash { 
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4) translateY(-10px); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        #croc-obstacle { top: 230px; left: 330px; font-size: 28px; flex-direction: row; gap: 5px; }
+        .croc-align { animation: lineUp 1s forwards; }
+        @keyframes lineUp {
+            0% { transform: scale(0.8) rotate(0deg); }
+            100% { transform: scale(1.1) rotate(90deg); }
+        }
+
+        .kancil-jump { animation: jumpAnim 0.6s ease infinite alternate; }
+        @keyframes jumpAnim {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+        #misi-obstacle { top: 230px; left: 630px; font-size: 40px; }
+        .celebrate { animation: popCelebrate 0.8s infinite alternate; }
+        @keyframes popCelebrate {
+            0% { transform: scale(1) rotate(-5deg); }
+            100% { transform: scale(1.3) rotate(5deg); }
+        }
+
+        #machete-fx {
+            position: absolute;
+            font-size: 35px;
+            z-index: 8;
+            display: none;
+            animation: slash 0.5s ease infinite alternate;
+        }
+        @keyframes slash { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.3) rotate(-45deg); } }
+
+        .narrative-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.5;
+            min-height: 70px;
+            text-align: left;
+        }
+
+        .keyword-badge {
+            background: linear-gradient(135deg, #ffe082, #ffca28);
+            color: #3e2723;
+            padding: 8px 22px;
+            border-radius: 15px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 20px;
+            display: inline-block;
+            margin-top: 5px;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #timer-container {
+            width: 100%;
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+        #timer-bar {
+            width: 100%;
+            height: 100%;
+            background: #ff5252;
+            transition: width 0.1s linear;
+        }
+
+        .score-badge {
+            font-family: 'Fredoka One', cursive;
+            font-size: 28px;
+            color: #ffca28;
+            margin: 10px 0;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #ff7043, #d84315);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 30px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #bf360c, 0 8px 15px rgba(0,0,0,0.3);
+            transition: all 0.1s;
+        }
+        .btn-action:active { transform: translateY(3px); box-shadow: none; }
+        .input-nama { padding: 12px; border-radius: 15px; border: none; text-align: center; font-size: 18px; width: 75%; margin-bottom: 10px; font-weight: bold; }
+
+        .heard-tag { font-size: 13px; color: #ffe082; margin-top: 4px; }
+        .page { display: none; }
+        .active { display: block; }
+        
+        #status-sheet {
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-card">
+    <div id="page-welcome" class="page active">
+        <div style="font-size: 65px; margin-bottom: 5px; display: flex; justify-content: center; align-items: center; gap: 10px;">
+            📖<img id="welcome-budi" class="img-budi" style="width: 70px; height: 70px;" src="" alt="Budi">🫎🐊
+        </div>
+        <div class="title">Kembara Budi & Sang Kancil</div>
+        
+        <input type="text" id="student-name" class="input-nama" placeholder="Masukkan nama kamu...">
+
+        <!-- Papan Manual / Cara Bermain -->
+        <div class="manual-box">
+            <h3>📜 Cara Bermain:</h3>
+            <ul>
+                <li><b>Langkah 1:</b> Masukkan nama kamu di atas dan tekan butang <b>Mula Kembara</b>.</li>
+                <li><b>Langkah 2:</b> Baca jalan cerita dan perhatikan <b>Perkataan Ajaib</b> yang dipaparkan.</li>
+                <li><b>Langkah 3:</b> Tekan butang <b>Bantu Budi 🎙️</b> dan sebut perkataan ajaib tersebut secara jelas dalam masa <b>10 saat</b>.</li>
+                <li><b>Langkah 4:</b> Budi dan Sang Kancil akan bergerak melepasi halangan jika sebutan kamu tepat!</li>
+            </ul>
+        </div>
+
+        <button class="btn-action" onclick="startGame()">Mula Kembara 📖</button>
+    </div>
+
+    <div id="page-game" class="page">
+        <div class="title" id="chapter-title">BABAK 1: Meredah Hutan</div>
+
+        <div id="map-container">
+            <svg class="path-svg">
+                <path d="M 45 55 Q 80 260 145 260 T 295 80 T 405 260 T 545 80 T 665 260" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="7" stroke-dasharray="8 8" />
+            </svg>
+
+            <!-- Sungai dengan Riak Air -->
+            <div class="river-curved">
+                <div class="river-waves"></div>
+            </div>
+
+            <!-- Elemen Kartun Pemandangan -->
+            <div class="decor" style="top:5px; left:140px;">🌳</div>
+            <div class="decor" style="bottom:10px; left:20px;">🌱</div>
+            <div class="decor" style="top:5px; left:330px;">🌊</div>
+            <div class="decor" style="top:5px; left:490px;">🌴</div>
+            <div class="decor" style="bottom:15px; left:580px;">🍄</div>
+
+            <div id="node-1" class="node active-node">🏡</div>
+            <div id="node-2" class="node locked">🌿</div>
+            <div id="node-3" class="node locked">🌊</div>
+            <div id="node-4" class="node locked">🐊</div>
+            <div id="node-5" class="node locked">🪵</div>
+            <div id="node-6" class="node locked">🏁</div>
+
+            <div id="bush-obstacle" class="obstacle-container">
+                <span id="bush-left">🌿</span><span id="bush-right">🌱</span>
+            </div>
+
+            <div id="water-obstacle" class="obstacle-container" style="display:none;">
+                <span id="water-unit">🌊🚣</span>
+            </div>
+
+            <div id="croc-obstacle" class="obstacle-container" style="display:none;">
+                <span class="croc-unit">🐊</span>
+                <span class="croc-unit">🐊</span>
+                <span class="croc-unit">🐊</span>
+            </div>
+
+            <div id="misi-obstacle" class="obstacle-container" style="display:none;">
+                <span id="misi-unit">🚩✨</span>
+            </div>
+
+            <div id="machete-fx">🔪</div>
+
+            <div id="player-team">
+                <img id="player-budi-img" class="img-budi" src="" alt="Budi">
+                <span id="kancil-icon">🫎</span>
+            </div>
+        </div>
+
+        <div id="narrative-text" class="narrative-box">
+            Loading cerita...
+        </div>
+
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <span style="font-size: 14px; color: #c8e6c9;">Sebut perkataan ajaib ini (Masa: 10 Saat):</span><br>
+            <div id="target-word" class="keyword-badge">"tebas semak"</div>
+        </div>
+
+        <div id="result-status" style="font-weight: bold; margin-bottom: 8px; min-height: 25px;"></div>
+
+        <button id="mic-btn" class="btn-action" onclick="startSpeech()">Bantu Budi 🎙️</button>
+    </div>
+
+    <div id="page-end" class="page">
+        <div id="end-icon" style="font-size: 70px; margin-bottom: 10px;">🏆</div>
+        <div id="end-title" class="title">Misi Berjaya!</div>
+        <div id="final-score" class="score-badge">SKOR: 100%</div>
+        <div id="final-text" class="narrative-box" style="text-align:left;"></div>
+        <div id="status-sheet" style="display:none;"></div>
+        <br>
+        <button class="btn-action" onclick="location.reload()">Cuba Lagi 🔄</button>
+    </div>
+</div>
+
+<script>
+    // Gambar Budi Terkini
+    const URL_GAMBAR_BUDI = "https://lh3.googleusercontent.com/d/1uFQe8i8023IN7fH1MxlDvcbNXA9l6lUh"; 
+
+    // PAUTAN WEB APP GOOGLE APPS SCRIPT ANDA
+    const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec"; 
+
+    document.getElementById('welcome-budi').src = URL_GAMBAR_BUDI;
+    document.getElementById('player-budi-img').src = URL_GAMBAR_BUDI;
+
+    const soundSuccess = new Audio("https://assets.mixkit.co/active_storage/sfx/2019/2019-84.wav");
+    const soundError = new Audio("https://assets.mixkit.co/active_storage/sfx/2658/2658-64.wav");
+    const soundCut = new Audio("https://assets.mixkit.co/active_storage/sfx/2578/2578-64.wav");
+
+    const storyChapters = [
+        {
+            chapter: 1,
+            title: "BABAK 1: Meredah Hutan",
+            targetNode: "node-2",
+            nodePos: { top: "235px", left: "105px" },
+            primaryWord: "tebas semak",
+            storyText: "Budi dan Sang Kancil berjalan masuk ke dalam hutan. Namun, jalan di hadapan dipenuhi semak yang tebal. Mereka tidak dapat meneruskan perjalanan.",
+            promptText: "Sebut <b>'tebas semak'</b> untuk membuka laluan!",
+            failMsg: "Alamak! Budi dan Kancil tersangkut pada semak tebal. Kembara kita terhenti di sini!"
+        },
+        {
+            chapter: 2,
+            title: "BABAK 2: Sungai yang Deras",
+            targetNode: "node-3",
+            nodePos: { top: "45px", left: "255px" },
+            primaryWord: "redah sungai",
+            storyText: "Budi dan Sang Kancil tiba di tepi sungai. Air sungai mengalir deras dan mereka perlu mencari jalan untuk menyeberang.",
+            promptText: "Sebut <b>'redah sungai'</b> untuk teruskan perjalanan!",
+            failMsg: "Aduh! Arus sungai terlalu deras dan mereka tidak berani menyeberang!"
+        },
+        {
+            chapter: 3,
+            title: "BABAK 3: Buaya di Sungai",
+            targetNode: "node-4",
+            nodePos: { top: "235px", left: "365px" },
+            primaryWord: "buaya berbaris",
+            storyText: "Tiba-tiba, beberapa ekor buaya muncul di dalam sungai! Sang Kancil mendapat satu idea untuk menyelamatkan Budi.",
+            promptText: "Sebut <b>'buaya berbaris'</b> untuk meneruskan rancangan Sang Kancil!",
+            failMsg: "Oh tidak! Buaya enggan mendengar arahan dan laluan sungai terhalang!"
+        },
+        {
+            chapter: 4,
+            title: "BABAK 4: Kira Buaya",
+            targetNode: "node-5",
+            nodePos: { top: "45px", left: "505px" },
+            primaryWord: "lompat dengan cermat",
+            storyText: "Sang Kancil memberitahu buaya bahawa dia mahu mengira jumlah buaya yang ada di sungai. Buaya pun berbaris dari tebing ke tebing.",
+            promptText: "Sebut <b>'lompat dengan cermat'</b> untuk membantu Sang Kancil!",
+            failMsg: "Alamak! Sang Kancil tersilap langkah semasa melompat. Misi kita gagal!"
+        },
+        {
+            chapter: 5,
+            title: "BABAK 5: Selamat Menyeberang",
+            targetNode: "node-6",
+            nodePos: { top: "235px", left: "625px" },
+            primaryWord: "misi berjaya",
+            storyText: "Syabas! Sang Kancil dan Budi berjaya menyeberangi sungai dan tiba di seberang dengan selamat. Misi mereka akhirnya berjaya!",
+            promptText: "Sebut <b>'misi berjaya'</b> untuk menamatkan perjalanan!",
+            failMsg: "Sedikit lagi nak sampai! Budi tersalah sebut di garisan penamat."
+        }
+    ];
+
+    let currentChapterIndex = 0;
+    let namaPelajar = "";
+    let recognition;
+    let synth = window.speechSynthesis;
+    let capturedSpeech = "";
+    let timerInterval;
+    let timeRemaining = 10;
+
+    function aiTalk(teks, callback) {
+        if (synth && synth.speaking) synth.cancel();
+        let cleanText = teks.replace(/<\/?[^>]+(>|$)/g, "");
+        let url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ms&client=tw-ob&q=" + encodeURIComponent(cleanText);
+        let audio = new Audio(url);
+        if(callback) { audio.onended = callback; }
+        audio.play().catch(() => {
+            let ucap = new SpeechSynthesisUtterance(cleanText);
+            ucap.lang = "ms-MY";
+            if(callback) ucap.onend = callback;
+            synth.speak(ucap);
+        });
+    }
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = "ms-MY";
+        recognition.continuous = true;
+
+        recognition.onresult = function(event) {
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                capturedSpeech += " " + event.results[i][0].transcript;
+            }
+        };
+    }
+
+    function changePage(pId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pId).classList.add('active');
+    }
+
+    function startGame() {
+        namaPelajar = document.getElementById('student-name').value.trim();
+        if(!namaPelajar) { alert("Sila masukkan nama kamu!"); return; }
+        changePage('page-game');
+        loadChapter();
+    }
+
+    function loadChapter() {
+        let ch = storyChapters[currentChapterIndex];
+        document.getElementById('chapter-title').innerText = ch.title;
+        document.getElementById('narrative-text').innerHTML = `${ch.storyText}<br><span style="color:#ffe082;">${ch.promptText}</span>`;
+        document.getElementById('target-word').innerText = `"${ch.primaryWord}"`;
+        document.getElementById('result-status').innerText = "";
+        document.getElementById('timer-container').style.display = "none";
+
+        document.getElementById('bush-obstacle').style.display = (currentChapterIndex === 0) ? "flex" : "none";
+        document.getElementById('water-obstacle').style.display = (currentChapterIndex === 1) ? "flex" : "none";
+        document.getElementById('croc-obstacle').style.display = (currentChapterIndex === 2 || currentChapterIndex === 3) ? "flex" : "none";
+        document.getElementById('misi-obstacle').style.display = (currentChapterIndex === 4) ? "flex" : "none";
+
+        document.querySelectorAll('.node').forEach(n => n.classList.remove('active-node'));
+        let activeN = document.getElementById(ch.targetNode);
+        activeN.classList.remove('locked');
+        activeN.classList.add('active-node');
+
+        resetBtn();
+        aiTalk(ch.storyText + " " + ch.promptText);
+    }
+
+    function startSpeech() {
+        if(!recognition) { alert("Sistem pengecaman suara tidak disokong pada pelayar ini."); return; }
+
+        capturedSpeech = "";
+        timeRemaining = 10;
+
+        let btn = document.getElementById('mic-btn');
+        btn.innerText = "Mendengar (10s)... 🎙️";
+        btn.disabled = true;
+
+        let timerBox = document.getElementById('timer-container');
+        let timerBar = document.getElementById('timer-bar');
+        timerBox.style.display = "block";
+        timerBar.style.width = "100%";
+
+        try { recognition.start(); } catch(e) {}
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeRemaining -= 0.1;
+            let percentage = (timeRemaining / 10) * 100;
+            timerBar.style.width = percentage + "%";
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                try { recognition.stop(); } catch(e) {}
+                tungguTigaSaatDanSemak();
+            }
+        }, 100);
+    }
+
+    function tungguTigaSaatDanSemak() {
+        let btn = document.getElementById('mic-btn');
+        let status = document.getElementById('result-status');
+        
+        btn.innerText = "Menyemak jawapan... 🤔";
+        status.innerHTML = `<span style="color:#ffe082;">⏳ Menyemak suara kamu dalam 3 saat...</span>`;
+
+        let countdown = 3;
+        let delayInterval = setInterval(() => {
+            countdown--;
+            if (countdown > 0) {
+                status.innerHTML = `<span style="color:#ffe082;">⏳ Menyemak suara kamu... (${countdown})</span>`;
+            } else {
+                clearInterval(delayInterval);
+                semakSebutanFinal(capturedSpeech);
+            }
+        }, 1000);
+    }
+
+    function resetBtn() {
+        let btn = document.getElementById('mic-btn');
+        btn.innerText = "Bantu Budi 🎙️";
+        btn.disabled = false;
+        document.getElementById('timer-container').style.display = "none";
+    }
+
+    function getSimilarityRatio(str1, str2) {
+        let s1 = str1.toLowerCase().trim();
+        let s2 = str2.toLowerCase().trim();
+        if (s1 === s2) return 1.0;
+        if (s1.length === 0 || s2.length === 0) return 0;
+
+        let costs = [];
+        for (let i = 0; i <= s1.length; i++) {
+            let lastValue = i;
+            for (let j = 0; j <= s2.length; j++) {
+                if (i === 0) costs[j] = j;
+                else if (j > 0) {
+                    let newValue = costs[j - 1];
+                    if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+                        newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                    }
+                    costs[j - 1] = lastValue;
+                    lastValue = newValue;
+                }
+            }
+            if (i > 0) costs[s2.length] = lastValue;
+        }
+        return (s1.length - costs[s2.length]) / parseFloat(Math.max(s1.length, s2.length));
+    }
+
+    function semakSebutanFinal(input) {
+        let ch = storyChapters[currentChapterIndex];
+        let status = document.getElementById('result-status');
+        
+        let cleanInput = input.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").toLowerCase().trim();
+        let targetWord = ch.primaryWord.toLowerCase().trim();
+
+        let similarity = getSimilarityRatio(cleanInput, targetWord);
+        let isMatched = cleanInput.includes(targetWord) || similarity >= 0.70;
+
+        if (currentChapterIndex === 0 && (!cleanInput.includes("tebas") || !cleanInput.includes("semak"))) isMatched = false;
+        if (currentChapterIndex === 1 && (!cleanInput.includes("redah") || !cleanInput.includes("sungai"))) isMatched = false;
+        if (currentChapterIndex === 2 && (!cleanInput.includes("buaya") || !cleanInput.includes("berbaris"))) isMatched = false;
+        if (currentChapterIndex === 3 && (!cleanInput.includes("lompat") || !cleanInput.includes("cermat"))) isMatched = false;
+        if (currentChapterIndex === 4 && (!cleanInput.includes("misi") || !cleanInput.includes("berjaya"))) isMatched = false;
+
+        if (isMatched && cleanInput.length > 0) {
+            soundSuccess.play();
+            status.innerHTML = `<span style="color:#00e676;">✅ SEBUTAN BETUL & TEPAT!</span><div class="heard-tag">Kamu sebut: "${cleanInput}"</div>`;
+
+            if(currentChapterIndex === 0) {
+                soundCut.play();
+                let machete = document.getElementById('machete-fx');
+                machete.style.top = "230px"; machete.style.left = "120px"; machete.style.display = "block";
+                setTimeout(() => {
+                    machete.style.display = "none";
+                    document.getElementById('bush-left').classList.add('cut-left');
+                    document.getElementById('bush-right').classList.add('cut-right');
+                }, 500);
+            } else if(currentChapterIndex === 1) {
+                document.getElementById('water-unit').classList.add('splash-anim');
+            } else if(currentChapterIndex === 2) {
+                document.querySelectorAll('.croc-unit').forEach(c => c.classList.add('croc-align'));
+            } else if(currentChapterIndex === 3) {
+                document.getElementById('kancil-icon').classList.add('kancil-jump');
+            } else if(currentChapterIndex === 4) {
+                document.getElementById('misi-unit').classList.add('celebrate');
+            }
+
+            setTimeout(() => {
+                let player = document.getElementById('player-team');
+                player.style.top = ch.nodePos.top;
+                player.style.left = ch.nodePos.left;
+            }, 800);
+
+            setTimeout(() => {
+                document.getElementById('kancil-icon').classList.remove('kancil-jump');
+                currentChapterIndex++;
+                if(currentChapterIndex < storyChapters.length) {
+                    loadChapter();
+                } else {
+                    tamatGame(true);
+                }
+            }, 2000);
+
+        } else {
+            soundError.play();
+            status.innerHTML = `<span style="color:#ff5252;">❌ SEBUTAN TIDAK TEPAT!</span><div class="heard-tag">Dengar: "${cleanInput || 'Tiada suara'}"</div>`;
+            
+            setTimeout(() => {
+                tamatGame(false);
+            }, 1500);
+        }
+    }
+
+    function dapatkanUlasanGuru(score) {
+        if (score === 100) {
+            return "Syabas! Sebutan kamu sangat jelas dan tepat! Kamu dan Sang Kancil berjaya memperdaya buaya dan menyeberangi sungai dengan selamat. Syabas!";
+        } else if (score >= 80) {
+            return "Usaha yang sangat bagus! Sebutan kamu makin mantap. Teruskan berlatih untuk melepasi garisan penamat dengan sempurna!";
+        } else if (score >= 60) {
+            return "Bagus! Kamu berjaya melepasi sebahagian laluan sungai. Latih lagi sebutan perkataan supaya lebih jelas!";
+        } else if (score >= 40) {
+            return "Jangan putus asa! Kamu sudah mencuba yang terbaik. Mari banyakkan latihan sebutan perkataan bersama Sang Kancil.";
+        } else {
+            return "Tidak mengapa, cuba lagi! Latih sebutan satu per satu dan mulakan semula kembara!";
+        }
+    }
+
+    function tamatGame(isWin) {
+        changePage('page-end');
+        let scoreCalculated = Math.round((currentChapterIndex / storyChapters.length) * 100);
+        
+        let ulasanBersih = dapatkanUlasanGuru(scoreCalculated);
+        let ulasanPaparanHTML = `👨‍🏫 <b>Ulasan Guru:</b> ${ulasanBersih}`;
+
+        if(isWin) {
+            document.getElementById('end-icon').innerText = "🏆🎉";
+            document.getElementById('end-title').innerText = "TAHNIAH! MISI BERJAYA!";
+            document.getElementById('end-title').style.color = "#ffca28";
+            document.getElementById('final-score').innerText = `SKOR PENUH: 100%`;
+            
+            let txt = `Tahniah <b>${namaPelajar}</b>! Kamu telah berjaya membantu Sang Kancil dan Budi menyeberangi sungai!<br><br>${ulasanPaparanHTML}`;
+            document.getElementById('final-text').innerHTML = txt;
+            aiTalk(`Tahniah ${namaPelajar}! Kamu berjaya menyelamatkan Budi dan Sang Kancil!`);
+            
+            hantarKeputusanGame(namaPelajar, 100, ulasanBersih);
+        } else {
+            let ch = storyChapters[currentChapterIndex];
+            document.getElementById('end-icon').innerText = "💥😭";
+            document.getElementById('end-title').innerText = "ALAMAK! MISI GAGAL!";
+            document.getElementById('end-title').style.color = "#ff5252";
+            document.getElementById('final-score').innerText = `SKOR KAMU: ${scoreCalculated}%`;
+
+            let txt = `Aduh <b>${namaPelajar}</b>! ${ch.failMsg}<br><br>${ulasanPaparanHTML}`;
+            document.getElementById('final-text').innerHTML = txt;
+            aiTalk(`Aduh ${namaPelajar}! ${ch.failMsg}`);
+            
+            hantarKeputusanGame(namaPelajar, scoreCalculated, ulasanBersih);
+        }
+    }
+
+    function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+        const statusEl = document.getElementById("status-sheet");
+        statusEl.style.display = "block";
+        statusEl.innerText = "⏳ Menghantar keputusan ke Google Sheets...";
+        statusEl.style.color = "#0284c7";
+
+        const formatSkorDanUlasan = `${skorMurid} | "${ulasanGame}"`;
+
+        const dataGame = {
+            nama: namaMurid,
+            book: "SANG KANCIL",
+            game: 3,
+            gameCol: "G3",
+            skor: formatSkorDanUlasan,
+            ulasan: ulasanGame || ""
+        };
+
+        fetch(URL_WEB_APP, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(dataGame)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.result === "success") {
+                statusEl.innerText = "✅ Keputusan berjaya disimpan dalam Google Sheets!";
+                statusEl.style.color = "#059669";
+            } else {
+                statusEl.innerText = "⚠️ Gagal menyimpan keputusan: " + (data.error || "Ralat tidak diketahui");
+                statusEl.style.color = "#dc2626";
+            }
+        })
+        .catch(error => {
+            console.error("Ralat Penghantaran:", error);
+            statusEl.innerText = "⚠️ Ralat rangkaian semasa menghantar keputusan.";
+            statusEl.style.color = "#dc2626";
+        });
+    }
+</script>
+
+</body>
+</html>

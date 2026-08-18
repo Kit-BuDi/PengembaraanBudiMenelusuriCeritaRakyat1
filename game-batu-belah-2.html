@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengembaraan Budi: Misteri Batu Belah</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            /* Latar Belakang Gambar Hutan & Alam Pengembaraan */
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)), 
+                        url('https://images.unsplash.com/photo-1511497584788-8767611136f6?q=80&w=1600&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+            border-top: 6px solid #10b981;
+            backdrop-filter: blur(5px);
+        }
+
+        .audio-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 20px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #b45309;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+        .audio-control:hover {
+            transform: scale(1.05);
+            background: #fde68a;
+        }
+
+        h1 {
+            color: #065f46;
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        .progress {
+            font-weight: bold;
+            color: #047857;
+            margin-bottom: 10px;
+        }
+
+        .budi-box, .teacher-box {
+            background-color: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .teacher-box {
+            background-color: #e0f2fe;
+            border: 2px solid #0284c7;
+            margin-top: 15px;
+        }
+
+        /* Avatar Budi dengan paparan semulajadi */
+        .budi-avatar {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: transparent;
+        }
+
+        .budi-avatar img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .teacher-avatar {
+            font-size: 36px;
+            background: #fff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .budi-dialog, .teacher-dialog {
+            font-size: 14px;
+            color: #78350f;
+            line-height: 1.3;
+        }
+
+        .teacher-dialog {
+            color: #0369a1;
+        }
+
+        /* Kotak Panduan Cara Bermain */
+        .instructions-card {
+            background-color: #f0fdf4;
+            border: 2px dashed #86efac;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .instructions-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .instructions-card ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 13px;
+            color: #15803d;
+            line-height: 1.5;
+        }
+
+        .instructions-card li {
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #065f46;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #a7f3d0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #059669;
+        }
+
+        .question-box {
+            background-color: #f0fdf4;
+            border-left: 6px solid #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #064e3b;
+        }
+
+        .drop-zone-container, .drag-source-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            min-height: 60px;
+            flex-wrap: wrap;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .drag-source-container {
+            background-color: #f0fdf4;
+            border: 2px dashed #a7f3d0;
+        }
+
+        .drop-slot {
+            width: 50px;
+            height: 50px;
+            border: 2px dashed #059669;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .drop-slot.drag-over {
+            background-color: #d1fae5;
+            border-style: solid;
+        }
+
+        /* Kad Huruf Warna Hijau Ceria */
+        .letter-tile {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            touch-action: manipulation;
+            border: 1px solid #059669;
+        }
+
+        .letter-tile:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+
+        .letter-tile.dragging {
+            opacity: 0.4;
+        }
+
+        .btn-action {
+            background-color: #d97706;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #b45309;
+        }
+
+        .btn-back {
+            background-color: #6b7280;
+        }
+
+        .btn-back:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-submit {
+            background-color: #059669;
+        }
+
+        .btn-submit:hover {
+            background-color: #047857;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background-color: #ffffff;
+            color: #333;
+            width: 90%;
+            max-width: 450px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border-top: 6px solid #ef4444;
+        }
+
+        .modal-card h3 {
+            margin-top: 0;
+            color: #dc2626;
+            font-size: 22px;
+        }
+
+        .missing-list {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+
+        .results-list {
+            text-align: left;
+            margin-top: 15px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .result-item {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-item.correct-bg {
+            border-left: 5px solid #10b981;
+        }
+
+        .result-item.wrong-bg {
+            border-left: 5px solid #ef4444;
+        }
+
+        .result-q {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 5px;
+            color: #111827;
+        }
+
+        .result-ans {
+            font-size: 14px;
+        }
+
+        .tag-correct { color: #059669; font-weight: bold; }
+        .tag-wrong { color: #dc2626; font-weight: bold; }
+
+        .status-msg {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        <div class="audio-control" id="audio-toggle" onclick="toggleAudio()">
+            <span id="audio-icon">🎵</span> <span id="audio-text">Mula Muzik</span>
+        </div>
+
+        <!-- SKRIN MULA -->
+        <div id="start-screen">
+            <h1>🎒 Pengembaraan Budi 🎒</h1>
+            <div class="budi-box">
+                <div class="budi-avatar">
+                    <img src="https://lh3.googleusercontent.com/d/1QhNEZpRCu1dNA5DoG4iKx-IggsNoLzR5" alt="Budi">
+                </div>
+                <div class="budi-dialog">
+                    "Selamat datang! Sila baca cara bermain di bawah dan masukkan nama anda sebelum kita memulakan pengembaraan misteri Batu Belah ini."
+                </div>
+            </div>
+
+            <!-- PANDUAN / CARA BERMAIN -->
+            <div class="instructions-card">
+                <h3>📜 Panduan & Cara Bermain:</h3>
+                <ul>
+                    <li><b>Langkah 1:</b> Masukkan nama penuh anda pada ruang di bawah.</li>
+                    <li><b>Langkah 2:</b> Baca soalan dan petunjuk kisah Batu Belah yang diberikan.</li>
+                    <li><b>Langkah 3:</b> Tekan atau seret huruf untuk menyusun ejaan jawapan yang betul pada petak kosong.</li>
+                    <li><b>Langkah 4:</b> Tekan butang <b>Seterusnya ➔</b> untuk berpindah ke soalan berikutnya.</li>
+                    <li><b>Langkah 5:</b> Jawab kesemua 10 soalan untuk semakan skor dan ulasan guru!</li>
+                </ul>
+            </div>
+            
+            <form id="student-form" onsubmit="startGame(event)">
+                <div class="form-group">
+                    <label for="student-name">Nama Murid:</label>
+                    <input type="text" id="student-name" placeholder="Contoh: Ahmad Bin Ali" required>
+                </div>
+                <button type="submit" class="btn-action btn-submit" style="width: 100%; margin: 10px 0 0 0;">Mula Permainan ➔</button>
+            </form>
+        </div>
+
+        <!-- SKRIN SOALAN -->
+        <div id="game-screen" class="hidden">
+            <h1>🎒 Pengembaraan Budi 🎒</h1>
+            <div class="progress" id="progress">Soalan 1 / 10</div>
+            
+            <div class="budi-box">
+                <div class="budi-avatar">
+                    <img src="https://lh3.googleusercontent.com/d/1QhNEZpRCu1dNA5DoG4iKx-IggsNoLzR5" alt="Budi">
+                </div>
+                <div class="budi-dialog" id="budi-text">
+                    "Bantu saya menyelesaikan misteri kisah Batu Belah ini!"
+                </div>
+            </div>
+
+            <div class="question-box" id="question"></div>
+
+            <p style="font-size: 13px; color: #4b5563; margin-bottom: 5px;">Tekan atau seret huruf untuk menyusun jawapan:</p>
+
+            <div class="drop-zone-container" id="drop-zone"></div>
+            <div class="drag-source-container" id="source-zone"></div>
+
+            <div>
+                <button id="btn-back" class="btn-action btn-back hidden" onclick="previousQuestion()">⬅ Kembali</button>
+                <button id="btn-next" class="btn-action" onclick="nextQuestion()">Seterusnya ➔</button>
+            </div>
+        </div>
+
+        <!-- SKRIN KEPUTUSAN -->
+        <div id="end-screen" class="hidden">
+            <h1>🏆 Pengembaraan Tamat! 🏆</h1>
+            
+            <div class="budi-box">
+                <div class="budi-avatar">
+                    <img src="https://lh3.googleusercontent.com/d/1QhNEZpRCu1dNA5DoG4iKx-IggsNoLzR5" alt="Budi">
+                </div>
+                <div class="budi-dialog" id="budi-end-text">
+                    "Syabas! Terima kasih kerana membantu saya menelusuri kisah rakyat Batu Belah Batu Bertangkup ini."
+                </div>
+            </div>
+
+            <h2 id="final-score" style="color: #065f46; font-size: 26px; margin: 5px 0;"></h2>
+
+            <div class="teacher-box">
+                <div class="teacher-avatar">👩‍🏫</div>
+                <div class="teacher-dialog">
+                    <strong>Ulasan Guru:</strong><br>
+                    <span id="teacher-comment"></span>
+                </div>
+            </div>
+
+            <div id="status-sheet" class="status-msg">⏳ Menghantar keputusan ke Google Sheets...</div>
+
+            <p style="color: #4b5563; text-align: left; margin-top: 15px; font-weight: bold; font-size: 14px;">Semakan Jawapan Anda:</p>
+
+            <div class="results-list" id="results-list"></div>
+
+            <button class="btn-action" style="margin-top: 15px;" onclick="restartGame()">Main Semula</button>
+        </div>
+    </div>
+
+    <!-- MODAL PERINGATAN -->
+    <div id="warning-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3>⚠️ Soalan Belum Selesai!</h3>
+            <p style="font-size: 15px; color: #4b5563;">
+                Budi mendapati anda belum melengkapkan susunan jawapan bagi soalan berikut:
+            </p>
+            <div class="missing-list" id="missing-questions-text"></div>
+            <p style="font-size: 13px; color: #6b7280;">Sila gunakan butang <b>⬅ Kembali</b> untuk menyempurnakan jawapan sebelum hantar.</p>
+            <button class="btn-action" onclick="closeModal()">Faham & Kembali</button>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec";
+        
+        const gameData = [
+            { budiNotice: "Budi tiba di sebuah kampung. Siapakah ibu yang tinggal bersama dua anaknya?", q: "Apakah nama ibu kepada Melur dan Pekan?", a: "MINAH" },
+            { budiNotice: "Budi melihat Mak Minah membawa jala pergi mencari rezeki. Di manakah tempatnya?", q: "Mak Minah pergi menangkap ikan sendiri di mana?", a: "SUNGAI" },
+            { budiNotice: "Mak Minah sangat gembira kerana berjaya menangkap seekor ikan khas yang mengandungi telur.", q: "Ikan apakah yang ditangkap sendiri oleh Mak Minah?", a: "TEMBAKUL" },
+            { budiNotice: "Mak Minah menyerahkan ikan itu kepada anak perempuannya. Apakah tindakannya?", q: "Mak Minah meminta anak perempuannya untuk ______ telur ikan tersebut dan menyimpannya.", a: "GORENG" },
+            { budiNotice: "Budi bertemu dengan anak perempuan sulung Mak Minah yang taat.", q: "Apakah nama anak perempuan sulung Mak Minah?", a: "MELUR" },
+            { budiNotice: "Oh tidak! Anak bongsu terus menangis nak makan telur ikan ibunya.", q: "Siapakah nama anak bongsu Mak Minah yang makan telur ikan tersebut?", a: "PEKAN" },
+            { budiNotice: "Budi melihat Mak Minah sangat kempunan dan kecewa apabila pulang dari mencari kayu.", q: "Mak Minah merasa sangat ______ kerana bahagian telur ikannya telah habis dimakan.", a: "SEDIH" },
+            { budiNotice: "Mak Minah yang berkecil hati berlari meninggalkan rumah.", q: "Ke manakah Mak Minah berlari menuju ke arah batu berpuaka?", a: "HUTAN" },
+            { budiNotice: "Budi menderu ketakutan melihat batu misteri itu berbunyi!", q: "Batu misteri itu mempunyai sifat yang boleh ______ sesiapa yang dipanggilnya.", a: "MENELAN" },
+            { budiNotice: "Budi mencatat iktibar utama daripada kisah sedih ini.", q: "Pengajaran utama cerita ini ialah anak-anak mestilah sentiasa ______ perintah ibu bapa.", a: "TAAT" }
+        ];
+
+        let currentQuestion = 0;
+        let studentAnswers = []; 
+        let draggedTile = null;
+        let studentName = "";
+
+        let audioCtx = null;
+        let isMuted = true;
+        let isMusicPlaying = false;
+        let musicTimer = null;
+        let noteStep = 0;
+
+        const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23, 329.63, 392.00, 493.88, 659.25, 493.88, 392.00, 349.23, 440.00, 523.25, 698.46, 523.25, 440.00];
+        const bassline = [130.81, 164.81, 146.83, 174.61, 164.81, 196.00, 174.61, 220.00];
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSynthNote(freq, type, duration, vol) {
+            if (!audioCtx || isMuted) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e){}
+        }
+
+        function startBgmLoop() {
+            if (isMusicPlaying) return;
+            isMusicPlaying = true;
+            noteStep = 0;
+            musicTimer = setInterval(() => {
+                if (isMuted) return;
+                const leadFreq = melody[noteStep % melody.length];
+                playSynthNote(leadFreq, 'square', 0.12, 0.035);
+                if (noteStep % 2 === 0) {
+                    const bassFreq = bassline[Math.floor(noteStep / 2) % bassline.length];
+                    playSynthNote(bassFreq, 'triangle', 0.22, 0.07);
+                }
+                noteStep++;
+            }, 185);
+        }
+
+        function toggleAudio() {
+            initAudio();
+            const icon = document.getElementById("audio-icon");
+            const text = document.getElementById("audio-text");
+            if (isMuted) {
+                isMuted = false;
+                startBgmLoop();
+                icon.innerText = "🔊";
+                text.innerText = "Muzik Dihidupkan";
+            } else {
+                isMuted = true;
+                icon.innerText = "🔇";
+                text.innerText = "Muzik Dimatikan";
+            }
+        }
+
+        function playTileSound() {
+            initAudio();
+            if (isMuted) return;
+            playSynthNote(523.25, 'sine', 0.08, 0.12);
+        }
+
+        function playWinFanfare() {
+            initAudio();
+            if (isMuted) return;
+            const fanfareNotes = [523.25, 659.25, 783.99, 1046.50];
+            fanfareNotes.forEach((freq, idx) => {
+                setTimeout(() => playSynthNote(freq, 'triangle', 0.35, 0.2), idx * 130);
+            });
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startGame(e) {
+            e.preventDefault();
+            studentName = document.getElementById("student-name").value.trim();
+            if (studentName) {
+                document.getElementById("start-screen").classList.add("hidden");
+                document.getElementById("game-screen").classList.remove("hidden");
+                loadQuestion();
+            }
+        }
+
+        function loadQuestion() {
+            const data = gameData[currentQuestion];
+            document.getElementById("progress").innerText = `Soalan ${currentQuestion + 1} / ${gameData.length}`;
+            document.getElementById("budi-text").innerText = `"${data.budiNotice}"`;
+            document.getElementById("question").innerText = data.q;
+
+            const btnBack = document.getElementById("btn-back");
+            const btnNext = document.getElementById("btn-next");
+
+            if (currentQuestion === 0) btnBack.classList.add("hidden");
+            else btnBack.classList.remove("hidden");
+
+            if (currentQuestion === gameData.length - 1) {
+                btnNext.innerText = "Hantar Jawapan 🚀";
+                btnNext.classList.add("btn-submit");
+            } else {
+                btnNext.innerText = "Seterusnya ➔";
+                btnNext.classList.remove("btn-submit");
+            }
+
+            const dropZone = document.getElementById("drop-zone");
+            const sourceZone = document.getElementById("source-zone");
+            dropZone.innerHTML = "";
+            sourceZone.innerHTML = "";
+
+            for (let i = 0; i < data.a.length; i++) {
+                const slot = document.createElement("div");
+                slot.classList.add("drop-slot");
+                slot.setAttribute("data-index", i);
+                slot.addEventListener("dragover", dragOver);
+                slot.addEventListener("dragenter", dragEnter);
+                slot.addEventListener("dragleave", dragLeave);
+                slot.addEventListener("drop", dragDropSlot);
+                
+                slot.addEventListener("click", function() {
+                    if (this.firstChild) {
+                        sourceZone.appendChild(this.firstChild);
+                        playTileSound();
+                        saveCurrentAttempt();
+                    }
+                });
+                dropZone.appendChild(slot);
+            }
+
+            let scrambledLetters = data.a.split("");
+            do {
+                scrambledLetters = shuffle([...scrambledLetters]);
+            } while (scrambledLetters.join("") === data.a && data.a.length > 2);
+
+            scrambledLetters.forEach((char, idx) => {
+                const tile = document.createElement("div");
+                tile.classList.add("letter-tile");
+                tile.setAttribute("draggable", "true");
+                tile.innerText = char;
+                tile.id = `tile-${currentQuestion}-${idx}`;
+                
+                tile.addEventListener("dragstart", dragStart);
+                tile.addEventListener("dragend", dragEnd);
+                
+                tile.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (tile.parentElement.classList.contains("drag-source-container")) {
+                        const emptySlot = Array.from(document.querySelectorAll(".drop-slot")).find(s => !s.firstChild);
+                        if (emptySlot) {
+                            emptySlot.appendChild(tile);
+                            playTileSound();
+                        }
+                    } else {
+                        sourceZone.appendChild(tile);
+                        playTileSound();
+                    }
+                    saveCurrentAttempt();
+                });
+                sourceZone.appendChild(tile);
+            });
+
+            let previousAttempt = studentAnswers[currentQuestion];
+            if (previousAttempt) {
+                const slots = document.querySelectorAll(".drop-slot");
+                const allTiles = Array.from(document.querySelectorAll(".letter-tile"));
+                for (let i = 0; i < previousAttempt.length; i++) {
+                    const charNeeded = previousAttempt[i];
+                    if (charNeeded !== "_") {
+                        const matchingTileIndex = allTiles.findIndex(t => t.innerText === charNeeded && t.parentElement.classList.contains("drag-source-container"));
+                        if (matchingTileIndex !== -1) {
+                            slots[i].appendChild(allTiles[matchingTileIndex]);
+                        }
+                    }
+                }
+            }
+
+            sourceZone.addEventListener("dragover", dragOver);
+            sourceZone.addEventListener("drop", dragDropSource);
+        }
+
+        function dragStart(e) {
+            draggedTile = this;
+            setTimeout(() => this.classList.add("dragging"), 0);
+            initAudio();
+        }
+
+        function dragEnd() {
+            this.classList.remove("dragging");
+            draggedTile = null;
+            saveCurrentAttempt();
+        }
+
+        function dragOver(e) { e.preventDefault(); }
+        function dragEnter(e) { e.preventDefault(); if (this.classList.contains("drop-slot")) this.classList.add("drag-over"); }
+        function dragLeave() { this.classList.remove("drag-over"); }
+
+        function dragDropSlot(e) {
+            this.classList.remove("drag-over");
+            if (!this.firstChild && draggedTile) {
+                this.appendChild(draggedTile);
+                playTileSound();
+            } else if (this.firstChild && draggedTile) {
+                const sourceContainer = draggedTile.parentElement;
+                sourceContainer.appendChild(this.firstChild);
+                this.appendChild(draggedTile);
+                playTileSound();
+            }
+            saveCurrentAttempt();
+        }
+
+        function dragDropSource(e) {
+            if (draggedTile) {
+                this.appendChild(draggedTile);
+                playTileSound();
+            }
+            saveCurrentAttempt();
+        }
+
+        function getCurrentSlotAttempt() {
+            const slots = document.querySelectorAll(".drop-slot");
+            let answerAttempt = "";
+            slots.forEach(slot => {
+                if (slot.firstChild) answerAttempt += slot.firstChild.innerText;
+                else answerAttempt += "_";
+            });
+            return answerAttempt;
+        }
+
+        function saveCurrentAttempt() {
+            studentAnswers[currentQuestion] = getCurrentSlotAttempt();
+        }
+
+        function nextQuestion() {
+            saveCurrentAttempt();
+            playTileSound();
+            if (currentQuestion < gameData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                checkUnansweredQuestions();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                saveCurrentAttempt();
+                playTileSound();
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function checkUnansweredQuestions() {
+            saveCurrentAttempt();
+            let uncompletedIndices = [];
+            gameData.forEach((item, idx) => {
+                const ans = studentAnswers[idx] || "";
+                if (!ans || ans.includes("_") || ans.length < item.a.length) {
+                    uncompletedIndices.push(idx + 1);
+                }
+            });
+
+            if (uncompletedIndices.length > 0) {
+                document.getElementById("missing-questions-text").innerText = `Soalan Nombor: ${uncompletedIndices.join(", ")}`;
+                document.getElementById("warning-modal").classList.remove("hidden");
+            } else {
+                showResults();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById("warning-modal").classList.add("hidden");
+        }
+
+        function showResults() {
+            document.getElementById("game-screen").classList.add("hidden");
+            document.getElementById("end-screen").classList.remove("hidden");
+
+            playWinFanfare();
+
+            let scoreCount = 0;
+            const resultsList = document.getElementById("results-list");
+            resultsList.innerHTML = "";
+
+            gameData.forEach((item, index) => {
+                const studentAns = studentAnswers[index] || "";
+                const isCorrect = studentAns === item.a;
+
+                if (isCorrect) scoreCount++;
+
+                const resultCard = document.createElement("div");
+                resultCard.className = `result-item ${isCorrect ? 'correct-bg' : 'wrong-bg'}`;
+                
+                resultCard.innerHTML = `
+                    <div class="result-q">${index + 1}. ${item.q}</div>
+                    <div class="result-ans">
+                        Jawapan Anda: <span class="${isCorrect ? 'tag-correct' : 'tag-wrong'}">${studentAns}</span> 
+                        ${isCorrect ? '✅' : '❌'}<br>
+                        ${!isCorrect ? `Jawapan Betul: <strong style="color:#065f46;">${item.a}</strong>` : ''}
+                    </div>
+                `;
+                resultsList.appendChild(resultCard);
+            });
+
+            let markahGame = scoreCount * 10; 
+
+            document.getElementById("final-score").innerText = `Skor Anda: ${markahGame}/100`;
+            
+            let ulasanTeks = "";
+            const teacherCommentEl = document.getElementById("teacher-comment");
+            if (markahGame <= 20) {
+                ulasanTeks = "Jangan putus asa! Baca semula cerita Batu Belah dan cuba lagi.";
+            } else if (markahGame <= 50) {
+                ulasanTeks = "Usaha yang baik! Ulang kaji babak penting cerita ini.";
+            } else if (markahGame <= 80) {
+                ulasanTeks = "Teruskan usaha! Baca semula cerita untuk lebih faham.";
+            } else {
+                ulasanTeks = "Luar biasa dan cemerlang! Anda memang pakar cerita Batu Belah!";
+            }
+            teacherCommentEl.innerText = ulasanTeks;
+
+            const budiEndText = document.getElementById("budi-end-text");
+            if (markahGame === 100) {
+                budiEndText.innerText = `"Luar biasa! Kamu memang pakar cerita rakyat Batu Belah Batu Bertangkup!"`;
+            } else {
+                budiEndText.innerText = `"Terima kasih kerana membantu saya! Mari kita semak ulasan daripada guru di bawah."`;
+            }
+
+            // HANTAR KEPUTUSAN AUTOMATIK KE GOOGLE SHEETS
+            hantarKeputusanGame(studentName, markahGame, ulasanTeks);
+        }
+
+        // Fungsi Penghantaran Data ke Google Apps Script
+        function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+            const statusEl = document.getElementById("status-sheet");
+            statusEl.innerText = "⏳ Menghantar keputusan ke Google Sheets...";
+            statusEl.style.backgroundColor = "#e0f2fe";
+            statusEl.style.color = "#0369a1";
+
+            var dataGame = {
+                nama: namaMurid,
+                book: "BATU BELAH BATU BERTANGKUP",
+                game: 2,
+                skor: skorMurid,
+                ulasan: ulasanGame || ""
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                body: JSON.stringify(dataGame)
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.result === "success") {
+                    console.log("Data berjaya disimpan ke partition: " + data.partition);
+                    statusEl.innerText = "✅ Keputusan berjaya disimpan ke Google Sheets!";
+                    statusEl.style.backgroundColor = "#d1fae5";
+                    statusEl.style.color = "#065f46";
+                } else {
+                    console.error("Ralat simpan data:", data.error);
+                    statusEl.innerText = "❌ Ralat menyimpan keputusan: " + data.error;
+                    statusEl.style.backgroundColor = "#fee2e2";
+                    statusEl.style.color = "#991b1b";
+                }
+            })
+            .catch(function(error) {
+                console.error("Ralat rangkaian/server:", error);
+                statusEl.innerText = "⚠️ Ralat rangkaian. Sila semak sambungan internet anda.";
+                statusEl.style.backgroundColor = "#fef3c7";
+                statusEl.style.color = "#92400e";
+            });
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            studentAnswers = [];
+            document.getElementById("end-screen").classList.add("hidden");
+            document.getElementById("start-screen").classList.remove("hidden");
+            document.getElementById("student-name").value = "";
+        }
+    </script>
+</body>
+</html>

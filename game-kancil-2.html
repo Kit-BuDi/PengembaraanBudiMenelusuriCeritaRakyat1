@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>SILANG PINTAR: Sang Kancil & Hadis</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', 'Arial', sans-serif;
+      /* LATAR BELAKANG GAMBAR HUTAN & SUNGAI */
+      background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                  url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* ================= PAPAN MULA (START SCREEN) ================= */
+    .start-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .start-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #2e7d32;
+      border-radius: 20px;
+      padding: 25px 20px;
+      width: 90%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .budi-img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ff9800;
+      margin-bottom: 10px;
+    }
+
+    .start-title {
+      font-size: 1.8rem;
+      color: #2e7d32;
+      margin: 0 0 5px 0;
+      font-weight: bold;
+    }
+
+    .start-subtitle {
+      font-size: 0.95rem;
+      color: #388e3c;
+      margin-bottom: 15px;
+    }
+
+    .instructions-box {
+      background-color: #f1f8e9;
+      border: 2px dashed #81c784;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #1b5e20;
+    }
+
+    .instructions-box h4 {
+      margin: 0 0 5px 0;
+      color: #2e7d32;
+      font-size: 0.95rem;
+    }
+
+    .instructions-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .instructions-box li {
+      margin-bottom: 4px;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: bold;
+      color: #1b5e20;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #a5d6a7;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #2e7d32;
+      background-color: #f1f8e9;
+    }
+
+    .btn-start {
+      background-color: #ff9800;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-start:hover {
+      background-color: #f57c00;
+    }
+
+    /* ================= ANIMASI KANCIL & BUAYA ================= */
+    .animation-track {
+      width: 100%;
+      max-width: 600px;
+      height: 45px;
+      background-color: rgba(224, 242, 254, 0.9);
+      border: 2px solid #0284c7;
+      border-radius: 25px;
+      position: relative;
+      overflow: hidden;
+      margin: 10px auto 20px auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .anim-kancil {
+      position: absolute;
+      left: 10px;
+      font-size: 1.6rem;
+      animation: lompatKancil 2s infinite ease-in-out;
+    }
+
+    .anim-buaya {
+      position: absolute;
+      right: 10px;
+      font-size: 1.6rem;
+      animation: bukaMulut 1.5s infinite alternate;
+    }
+
+    @keyframes lompatKancil {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes bukaMulut {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.2); }
+    }
+
+    /* ================= SYSTEM GAME STYLES ================= */
+    .header-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .header-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+
+    .header-budi-img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ff9800;
+    }
+
+    h1 {
+      color: #2e7d32;
+      margin: 0;
+      text-align: center;
+    }
+
+    h3.subtitle {
+      color: #388e3c;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      font-weight: normal;
+      text-align: center;
+    }
+
+    .music-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background-color: #ff9800;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      transition: background-color 0.2s;
+    }
+
+    /* KANDUNGAN UTAMA - KINI DITENGAHKAN SECARA MENEGAK */
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* GRID SILANG KATA TEPAT DI TENGAH */
+    .board-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .crossword-board {
+      display: grid;
+      grid-template-columns: repeat(15, 34px);
+      grid-template-rows: repeat(15, 34px);
+      gap: 2px;
+      background-color: #1b5e20;
+      border: 6px solid #1b5e20;
+      padding: 4px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border-radius: 12px;
+    }
+
+    .mini-crossword-board {
+      display: grid;
+      grid-template-columns: repeat(15, 22px);
+      grid-template-rows: repeat(15, 22px);
+      gap: 1px;
+      background-color: #1b5e20;
+      border: 4px solid #1b5e20;
+      padding: 2px;
+      border-radius: 8px;
+      margin: 15px auto;
+      justify-content: center;
+    }
+
+    .cell {
+      background-color: #1b5e20;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #1b5e20;
+      text-transform: uppercase;
+      border-radius: 3px;
+    }
+
+    .mini-cell {
+      background-color: #1b5e20;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #1b5e20;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    .cell.active, .mini-cell.active {
+      background-color: #ffffff;
+    }
+
+    .cell.filled, .mini-cell.filled {
+      color: #1b5e20;
+    }
+
+    .cell.correct, .mini-cell.correct {
+      background-color: #4CAF50 !important;
+      color: #ffffff !important;
+    }
+
+    .cell.wrong, .mini-cell.wrong {
+      background-color: #f44336 !important;
+      color: #ffffff !important;
+    }
+
+    .cell .num {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: 0.6rem;
+      font-weight: bold;
+      color: #e67e22;
+      pointer-events: none;
+    }
+
+    .mini-cell .num {
+      position: absolute;
+      top: 0px;
+      left: 1px;
+      font-size: 0.45rem;
+      font-weight: bold;
+      color: #e67e22;
+      pointer-events: none;
+    }
+
+    .cell.correct .num, .cell.wrong .num,
+    .mini-cell.correct .num, .mini-cell.wrong .num {
+      color: #ffffff;
+    }
+
+    /* KOTAK SOALAN DENGAN BACKGROUND PUTIH KEMAS */
+    .clues-container {
+      width: 100%;
+      max-width: 750px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      border: 3px solid #a5d6a7;
+      box-sizing: border-box;
+    }
+
+    .clues-grid-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .clue-section h3 {
+      color: #2e7d32;
+      border-bottom: 2px solid #81c784;
+      padding-bottom: 5px;
+      margin-top: 0;
+    }
+
+    .clue-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #1b5e20;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .clue-btn:hover {
+      background: #c8e6c9;
+    }
+
+    .clue-btn.answered {
+      background: #d1c4e9;
+      color: #4a148c;
+      border-color: #b39ddb;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: white;
+      border: 4px solid #2e7d32;
+      border-radius: 15px;
+      padding: 25px;
+      width: 90%;
+      max-width: 520px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .close-x-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #888;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-x-btn:hover {
+      color: #f44336;
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #1b5e20;
+      margin-bottom: 20px;
+      line-height: 1.4;
+      padding-right: 20px;
+    }
+
+    .dashed-inputs-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 25px 0;
+      width: 100%;
+    }
+
+    .letter-box {
+      width: 35px;
+      height: 40px;
+      border: none;
+      border-bottom: 3px dashed #e67e22;
+      background: transparent;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1b5e20;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .letter-box:focus {
+      border-bottom: 3px solid #2e7d32;
+      background-color: #f1f8e9;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .submit-btn {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .finish-all-btn {
+      background-color: #9c27b0;
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    .score-title {
+      font-size: 1.6rem;
+      color: #2e7d32;
+      margin-bottom: 5px;
+    }
+
+    .score-val {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #e67e22;
+      margin: 5px 0;
+    }
+
+    .teacher-feedback-box {
+      background-color: #e8f5e9;
+      border: 2px dashed #2e7d32;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin: 12px 0 5px 0;
+      text-align: center;
+    }
+
+    .teacher-feedback-title {
+      font-weight: bold;
+      color: #1b5e20;
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+    }
+
+    .teacher-feedback-text {
+      font-size: 0.9rem;
+      color: #2e7d32;
+      margin: 0;
+      line-height: 1.4;
+      font-style: italic;
+    }
+
+    .status-sheet {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: bold;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .action-btn {
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .restart-btn {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAPAN MULA (START SCREEN) -->
+  <div class="start-overlay" id="startOverlay">
+    <div class="start-card">
+      <img src="https://lh3.googleusercontent.com/d/1f8bVB4zwAIz8aFqoz1nlQJes1l7_5dw_" class="budi-img" alt="Budi">
+      <h1 class="start-title">🎮 Pengembaraan Budi: Silang Pintar</h1>
+      <div class="start-subtitle">Kisah Sang Kancil & Pengajaran Hadis</div>
+      
+      <!-- MANUAL CARA BERMAIN -->
+      <div class="instructions-box">
+        <h4>📖 Cara Bermain:</h4>
+        <ul>
+          <li>Tekan mana-mana butang soalan <b>Mendatar</b> atau <b>Menurun</b>.</li>
+          <li>Isikan jawapan anda mengikut bilangan petak huruf yang disediakan.</li>
+          <li>Tekan <b>'Simpan Jawapan'</b> untuk memasukkan jawapan ke dalam papan silang kata.</li>
+          <li>Apabila semua soalan selesai, tekan butang <b>'Hantar & Lihat Skor Akhir'</b> untuk menyemak markah anda!</li>
+        </ul>
+      </div>
+
+      <div class="input-group">
+        <label for="studentNameInput">Nama Murid:</label>
+        <input type="text" id="studentNameInput" placeholder="Masukkan nama anda..." required autofocus onkeydown="if(event.key === 'Enter') startGame()">
+      </div>
+
+      <button class="btn-start" onclick="startGame()">Mula Bermain 🚀</button>
+    </div>
+  </div>
+
+  <!-- PAPAN UTAMA GAME -->
+  <div class="header-container">
+    <button class="music-btn" id="musicToggleBtn" onclick="toggleMusic()">🎵 Muzik: TUTUP</button>
+    <div class="header-title-box">
+      <img src="https://lh3.googleusercontent.com/d/1f8bVB4zwAIz8aFqoz1nlQJes1l7_5dw_" class="header-budi-img" alt="Budi">
+      <h1>📖 Pengembaraan Budi: Silang Pintar 📜</h1>
+    </div>
+    <h3 class="subtitle">Kisah Sang Kancil & Pengajaran Hadis At-Tirmizi</h3>
+
+    <!-- ANIMASI KANCIL & BUAYA -->
+    <div class="animation-track">
+      <span class="anim-kancil">🦌</span>
+      <span style="margin: 0 auto; font-size: 0.8rem; font-weight: bold; color: #0369a1;">Sungai Pengembaraan</span>
+      <span class="anim-buaya">🐊</span>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- BOARD TEPAT DI TENGAH -->
+    <div class="board-wrapper">
+      <div class="crossword-board" id="board"></div>
+    </div>
+
+    <!-- SOALAN DI BUKAN BAWAH SECARA SIMETRI -->
+    <div class="clues-container">
+      <div class="clues-grid-layout">
+        <div class="clue-section">
+          <h3>Mendatar (Across)</h3>
+          <button class="clue-btn" id="btn-0" onclick="openModal(0)">3. Apakah haiwan yang beratur di sungai?</button>
+          <button class="clue-btn" id="btn-1" onclick="openModal(1)">4. Sumber pengajaran ini diambil daripada...</button>
+          <button class="clue-btn" id="btn-2" onclick="openModal(2)">6. Buaya-buaya tersebut berasa sangat ...... kerana telah ditipu oleh Sang Kancil yang kecil.</button>
+          <button class="clue-btn" id="btn-3" onclick="openModal(3)">8. Buaya-buaya beratur dengan .....</button>
+        </div>
+
+        <div class="clue-section">
+          <h3>Menurun (Down)</h3>
+          <button class="clue-btn" id="btn-4" onclick="openModal(4)">1. Sang Kancil menggunakan ... untuk menipu buaya.</button>
+          <button class="clue-btn" id="btn-5" onclick="openModal(5)">2. Buaya beratur di dalam .....</button>
+          <button class="clue-btn" id="btn-6" onclick="openModal(6)">5. Sifat terburu-buru adalah amalan berasal daripada...</button>
+          <button class="clue-btn" id="btn-7" onclick="openModal(7)">7. Sikap berhati-hati ini berasal daripada...</button>
+        </div>
+      </div>
+
+      <button class="finish-all-btn" onclick="calculateScore()">Hantar & Lihat Skor Akhir 🏆</button>
+    </div>
+  </div>
+
+  <!-- Pop-up Soalan -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <button class="close-x-btn" onclick="closeModal()">✕</button>
+      <div class="question-title" id="modalQuestion">Soalan</div>
+      <div class="dashed-inputs-container" id="dashedContainer"></div>
+      
+      <div class="btn-group">
+        <button class="submit-btn" onclick="saveAnswer()">Simpan Jawapan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Skor -->
+  <div class="modal-overlay" id="scoreModalOverlay">
+    <div class="modal-box">
+      <div class="score-title">Keputusan Akhir 🏆</div>
+      <div class="score-val" id="scoreDisplay">0 / 100</div>
+      
+      <div class="teacher-feedback-box">
+        <div class="teacher-feedback-title">👨‍🏫 Ulasan Guru:</div>
+        <p class="teacher-feedback-text" id="feedbackDisplay">-</p>
+      </div>
+
+      <div class="status-sheet" id="status-sheet"></div>
+
+      <div class="mini-crossword-board" id="miniBoard"></div>
+
+      <div class="btn-group">
+        <button class="action-btn" onclick="showFullAnswersMini()">Tunjukkan Semua Jawapan Betul 📖</button>
+        <button class="restart-btn" onclick="restartGame()">Ulang Main 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= TETAPAN GOOGLE SHEETS ================= */
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2s7j4Sm1fgFBzlNHlwYZ6S37eXfaO28aMrIKfzGbe_5c5K1Fkmm9I50xpvcmTWTCA2A/exec"; 
+    const GAME_NUMBER = 2;
+    const BOOK_TITLE = "SANG KANCIL";
+
+    let namaMuridGlobal = "";
+
+    function startGame() {
+      const inputNama = document.getElementById("studentNameInput").value.trim();
+
+      if (!inputNama) {
+        alert("Sila masukkan nama anda terlebih dahulu!");
+        return;
+      }
+
+      namaMuridGlobal = inputNama;
+      document.getElementById("startOverlay").style.display = "none";
+    }
+
+    /* ================= SYSTEM GAME ================= */
+    const finalGrid = Array(15).fill(null).map(() => Array(15).fill('#'));
+
+    const questions = [
+      { num: "3", text: "Apakah haiwan yang beratur di sungai?", ans: "BUAYA", row: 2, col: 2, dir: "H" },
+      { num: "4", text: "Sumber pengajaran ini diambil daripada...", ans: "HADIS", row: 5, col: 2, dir: "H" },
+      { num: "6", text: "Buaya-buaya tersebut berasa sangat ...... kerana telah ditipu oleh Sang Kancil yang kecil.", ans: "MARAH", row: 7, col: 5, dir: "H" },
+      { num: "8", text: "Buaya-buaya beratur dengan .....", ans: "SABAR", row: 10, col: 5, dir: "H" },
+      { num: "1", text: "Sang Kancil menggunakan ... untuk menipu buaya.", ans: "AKAL", row: 0, col: 4, dir: "V" },
+      { num: "2", text: "Buaya beratur di dalam .....", ans: "SUNGAI", row: 1, col: 3, dir: "V" },
+      { num: "5", text: "Sifat terburu-buru adalah amalan berasal daripada...", ans: "SYAITAN", row: 5, col: 6, dir: "V" },
+      { num: "7", text: "Sikap berhati-hati ini berasal daripada...", ans: "ALLAH", row: 7, col: 8, dir: "V" }
+    ];
+
+    questions.forEach(q => {
+      for (let i = 0; i < q.ans.length; i++) {
+        let r = q.dir === "H" ? q.row : q.row + i;
+        let c = q.dir === "H" ? q.col + i : q.col;
+        finalGrid[r][c] = q.ans[i];
+      }
+    });
+
+    const numbers = {
+      "0,4": 1, 
+      "1,3": 2, 
+      "2,2": 3, 
+      "5,2": 4, 
+      "5,6": 5, 
+      "7,5": 6, 
+      "7,8": 7, 
+      "10,5": 8
+    };
+
+    let userAnswers = new Array(questions.length).fill("");
+    let currentQIndex = null;
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = "";
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.id = `cell-${r}-${c}`;
+
+          if (finalGrid[r][c] !== '#') {
+            cell.classList.add('active');
+            if (numbers[`${r},${c}`]) {
+              const numSpan = document.createElement('span');
+              numSpan.classList.add('num');
+              numSpan.innerText = numbers[`${r},${c}`];
+              cell.appendChild(numSpan);
+            }
+          }
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    renderBoard();
+
+    function openModal(index) {
+      currentQIndex = index;
+      const q = questions[index];
+      document.getElementById("modalQuestion").innerText = `Soalan ${q.num}: ${q.text}`;
+      
+      const container = document.getElementById("dashedContainer");
+      container.innerHTML = "";
+
+      const existingAns = userAnswers[index] || "";
+
+      for (let i = 0; i < q.ans.length; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 1;
+        input.classList.add("letter-box");
+        input.dataset.idx = i;
+        input.value = existingAns[i] || "";
+
+        input.addEventListener("input", function() {
+          if (this.value.length === 1) {
+            const nextInput = container.querySelector(`[data-idx="${i + 1}"]`);
+            if (nextInput) nextInput.focus();
+          }
+        });
+
+        input.addEventListener("keydown", function(e) {
+          if (e.key === "Backspace" && !this.value) {
+            const prevInput = container.querySelector(`[data-idx="${i - 1}"]`);
+            if (prevInput) prevInput.focus();
+          } else if (e.key === "Enter") {
+            saveAnswer();
+          }
+        });
+
+        container.appendChild(input);
+      }
+      
+      document.getElementById("modalOverlay").style.display = "flex";
+      
+      setTimeout(() => {
+        const firstBox = container.querySelector('[data-idx="0"]');
+        if (firstBox) firstBox.focus();
+      }, 50);
+    }
+
+    function saveAnswer() {
+      const inputs = document.querySelectorAll(".letter-box");
+      let ans = "";
+      inputs.forEach(input => ans += (input.value.toUpperCase() || " "));
+
+      userAnswers[currentQIndex] = ans;
+
+      const btn = document.getElementById(`btn-${currentQIndex}`);
+      if (btn) {
+        btn.classList.add('answered');
+        btn.innerText = `✏️ ${questions[currentQIndex].num}. ${questions[currentQIndex].text}`;
+      }
+
+      updateLiveBoard();
+      closeModal();
+    }
+
+    function updateLiveBoard() {
+      renderBoard();
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx] || "";
+        for (let i = 0; i < q.ans.length; i++) {
+          let r = q.dir === "H" ? q.row : q.row + i;
+          let c = q.dir === "H" ? q.col + i : q.col;
+          
+          const cell = document.getElementById(`cell-${r}-${c}`);
+          if (cell && userAns[i] && userAns[i] !== ' ') {
+            const numSpan = cell.querySelector('.num');
+            cell.innerText = userAns[i];
+            cell.classList.add('filled');
+            if (numSpan) cell.appendChild(numSpan);
+          }
+        }
+      });
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+
+    function calculateScore() {
+      let unanswered = [];
+      questions.forEach((q, idx) => {
+        if (!userAnswers[idx] || userAnswers[idx].trim().length === 0) {
+          unanswered.push(q.num);
+        }
+      });
+
+      if (unanswered.length > 0) {
+        alert(`Sila jawab semua soalan terlebih dahulu!\n\nSoalan belum dijawab: ${unanswered.join(", ")}`);
+        return;
+      }
+
+      let correctCount = 0;
+      renderMiniBoard();
+
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx] || "";
+        const isCorrect = (userAns.trim() === q.ans);
+
+        if (isCorrect) correctCount++;
+
+        for (let i = 0; i < q.ans.length; i++) {
+          let r = q.dir === "H" ? q.row : q.row + i;
+          let c = q.dir === "H" ? q.col + i : q.col;
+          
+          const cell = document.getElementById(`mini-cell-${r}-${c}`);
+          if (cell) {
+            const numSpan = cell.querySelector('.num');
+            const letterToShow = userAns[i] && userAns[i] !== ' ' ? userAns[i] : (isCorrect ? q.ans[i] : '');
+            
+            cell.innerText = letterToShow;
+            if (numSpan) cell.appendChild(numSpan);
+
+            if (isCorrect) {
+              cell.classList.add('correct');
+            } else {
+              cell.classList.add('wrong');
+            }
+          }
+        }
+      });
+
+      let finalScore = correctCount * 12.5;
+
+      let feedback = "";
+      if (finalScore >= 87.5) {
+        feedback = '"Masya-Allah, cemerlang sekali! Kamu amat memahami pengajaran daripada kisah Sang Kancil dan Hadis Nabi. Teruskan usaha murni ini!" 🌟';
+      } else if (finalScore >= 62.5) {
+        feedback = '"Syabas dan tahniah! Keputusan yang baik. Kamu hampir menguasai sepenuhnya pengajaran Hadis At-Tirmizi ini." 👍';
+      } else if (finalScore >= 37.5) {
+        feedback = '"Usaha yang baik! Ulang kaji semula jawapan yang salah dan baca kembali kisah Sang Kancil serta Hadis untuk lebih faham." 📖';
+      } else {
+        feedback = '"Jangan putus asa! Sifat tenang dan berhati-hati itu penting. Cuba baca semula soalan dan main sekali lagi ya!" 💪';
+      }
+
+      document.getElementById('scoreDisplay').innerText = `${finalScore} / 100`;
+      document.getElementById('feedbackDisplay').innerText = feedback;
+      document.getElementById('scoreModalOverlay').style.display = "flex";
+
+      hantarKeputusanGame(namaMuridGlobal || "Murid Anonim", finalScore, feedback);
+    }
+
+    function renderMiniBoard() {
+      const miniBoard = document.getElementById('miniBoard');
+      miniBoard.innerHTML = "";
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement('div');
+          cell.classList.add('mini-cell');
+          cell.id = `mini-cell-${r}-${c}`;
+
+          if (finalGrid[r][c] !== '#') {
+            cell.classList.add('active');
+            if (numbers[`${r},${c}`]) {
+              const numSpan = document.createElement('span');
+              numSpan.classList.add('num');
+              numSpan.innerText = numbers[`${r},${c}`];
+              cell.appendChild(numSpan);
+            }
+          }
+          miniBoard.appendChild(cell);
+        }
+      }
+    }
+
+    function showFullAnswersMini() {
+      renderMiniBoard();
+      questions.forEach(q => {
+        for (let i = 0; i < q.ans.length; i++) {
+          let r = q.dir === "H" ? q.row : q.row + i;
+          let c = q.dir === "H" ? q.col + i : q.col;
+          
+          const cell = document.getElementById(`mini-cell-${r}-${c}`);
+          if (cell) {
+            const numSpan = cell.querySelector('.num');
+            cell.innerText = q.ans[i];
+            if (numSpan) cell.appendChild(numSpan);
+            cell.classList.remove('wrong');
+            cell.classList.add('correct');
+          }
+        }
+      });
+    }
+
+    function restartGame() {
+      userAnswers = new Array(questions.length).fill("");
+      document.getElementById('scoreModalOverlay').style.display = "none";
+      document.getElementById('status-sheet').innerText = "";
+      renderBoard();
+
+      questions.forEach((q, idx) => {
+        const btn = document.getElementById(`btn-${idx}`);
+        if (btn) {
+          btn.classList.remove('answered');
+          btn.innerText = `${q.num}. ${q.text}`;
+        }
+      });
+    }
+
+    /* ================= BACKGROUND MUSIC SYNTHESIZER ================= */
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+
+    const melody = [
+      { note: 261.63, duration: 0.25 }, { note: 329.63, duration: 0.25 },
+      { note: 392.00, duration: 0.25 }, { note: 523.25, duration: 0.25 },
+      { note: 440.00, duration: 0.25 }, { note: 392.00, duration: 0.25 },
+      { note: 329.63, duration: 0.5 }
+    ];
+
+    let noteIndex = 0;
+
+    function playTone(freq, duration) {
+      if (!audioCtx || !isMusicPlaying) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration - 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function startMusicLoop() {
+      if (musicInterval) clearTimeout(musicInterval);
+      function step() {
+        if (!isMusicPlaying) return;
+        const currentNote = melody[noteIndex];
+        playTone(currentNote.note, currentNote.duration);
+        noteIndex = (noteIndex + 1) % melody.length;
+        musicInterval = setTimeout(step, currentNote.duration * 500);
+      }
+      step();
+    }
+
+    function toggleMusic() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const btn = document.getElementById('musicToggleBtn');
+
+      if (isMusicPlaying) {
+        isMusicPlaying = false;
+        clearTimeout(musicInterval);
+        if (btn) {
+          btn.innerText = "🎵 Muzik: TUTUP";
+          btn.style.backgroundColor = "#ff9800";
+        }
+      } else {
+        isMusicPlaying = true;
+        if (btn) {
+          btn.innerText = "🎶 Muzik: BUKA";
+          btn.style.backgroundColor = "#4caf50";
+        }
+        startMusicLoop();
+      }
+    }
+
+    /* ================= HANTAR DATA KE GOOGLE SHEETS ================= */
+    function hantarKeputusanGame(namaMurid, skorMurid, ulasanGame) {
+      const statusEl = document.getElementById("status-sheet");
+      statusEl.innerText = "⏳ Menghantar keputusan ke Google Sheets...";
+      statusEl.style.backgroundColor = "#e0f2fe";
+      statusEl.style.color = "#0369a1";
+
+      var dataGame = {
+        nama: namaMurid,
+        book: BOOK_TITLE,
+        game: GAME_NUMBER,
+        skor: skorMurid,
+        ulasan: ulasanGame || ""
+      };
+
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(dataGame)
+      })
+      .then(function(response) { return response.json(); })
+      .then(function(data) {
+        if (data.result === "success") {
+          statusEl.innerText = "✅ Keputusan berjaya disimpan ke Google Sheets!";
+          statusEl.style.backgroundColor = "#d1fae5";
+          statusEl.style.color = "#065f46";
+        } else {
+          statusEl.innerText = "❌ Ralat menyimpan keputusan: " + (data.error || "Ralat tidak diketahui");
+          statusEl.style.backgroundColor = "#fee2e2";
+          statusEl.style.color = "#991b1b";
+        }
+      })
+      .catch(function(error) {
+        statusEl.innerText = "⚠️ Ralat rangkaian. Sila semak sambungan internet anda.";
+        statusEl.style.backgroundColor = "#fef3c7";
+        statusEl.style.color = "#92400e";
+      });
+    }
+  </script>
+</body>
+</html>
